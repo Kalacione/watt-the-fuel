@@ -58,8 +58,6 @@ Limites connues : les frais de session ou à la minute ne sont pas encore intég
 | Tarif maison | Tarif Bleu résidentiel 6 kVA TTC ([CRE](https://www.cre.fr/documents/open-data/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels.html)), saisi à la main dans [`app/data/tarifs-domicile.json`](app/data/tarifs-domicile.json) | à mettre à jour en février et en août (prochain : 01/02/2027) | « © CRE », licence à confirmer |
 | Code postal → position | [geo.api.gouv.fr](https://geo.api.gouv.fr/) | à la demande | [Licence Ouverte / Etalab 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) |
 
-La mention des sources est affichée dans l'app (obligatoire avec Etalab 2.0).
-
 À savoir sur les bornes : QualiCharge ne couvre que les opérateurs qui publient leurs tarifs. La plupart les publient HT : l'api les convertit en TTC (TVA 20 % par défaut). Format du fichier : [`docs/serveur/serveur-v1-v2.md`](docs/serveur/serveur-v1-v2.md#format-bornesjson-v1-figé-le-03122026).
 
 ## Organisation du dépôt
@@ -137,4 +135,4 @@ Prévu, pas fait : carte des bornes, prix effectif avec frais de session, mix ma
 
 ## Licence
 
-Code sous [WTFPL v2](LICENSE) : fais-en ce que tu veux. Les données réutilisées gardent leur propre licence (voir plus haut), dont la mention des sources exigée par l'Etalab 2.0.
+Code sous [WTFPL v2](LICENSE) : fais-en ce que tu veux. Les données gardent leur propre licence (voir [Sources de données](#sources-de-données)).
