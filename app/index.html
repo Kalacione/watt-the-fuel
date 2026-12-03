@@ -24,7 +24,6 @@
       <h1>Watt the fuel&nbsp;!</h1>
       <span id="saison-chip" class="chip"></span>
     </div>
-    <div id="vehicules" role="radiogroup" aria-label="Voiture thermique de référence" class="segment"></div>
     <div class="seuil">
       <span class="petit">Une borne vaut le coup sous</span>
       <span class="gros"><span id="seuil">–</span><span class="unite"> €/kWh</span></span>
@@ -39,7 +38,7 @@
   <p id="alerte" class="alerte" hidden></p>
 
   <section class="cartes2" aria-label="Coût aux 100 km">
-    <div class="carte"><span id="carbu-nom" class="etiq">Carburant</span><span id="cout-carbu" class="val">–</span><span class="etiq">les 100 km</span><span id="info-carbu" class="petit"></span></div>
+    <div class="carte"><div class="ligne"><span id="carbu-nom" class="etiq">Carburant</span><button type="button" id="autre-carbu" class="mini-badge" hidden></button></div><span id="cout-carbu" class="val">–</span><span class="etiq">les 100 km</span><span id="info-carbu" class="petit"></span></div>
     <div class="carte"><span class="etiq">Maison</span><span id="cout-maison" class="val">–</span><span class="etiq">les 100 km</span><span id="info-maison" class="petit"></span></div>
   </section>
 

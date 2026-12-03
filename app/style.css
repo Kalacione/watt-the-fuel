@@ -23,9 +23,6 @@ input[type=range] { accent-color: var(--accent); width: 100%; margin: 0; height:
 .hero h1 { font-size: 18px; }
 .hero .petit { color: var(--gris2); }
 .chip { font-size: 12px; font-weight: 600; color: #BFE3F5; border: 1px solid #3A4A57; padding: 5px 10px; border-radius: 999px; background: none; }
-.segment { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; background: #232B33; padding: 4px; border-radius: 12px; }
-.segment button { min-height: 44px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; border: 0; border-radius: 9px; font-size: 13px; font-weight: 600; background: transparent; color: var(--gris2); }
-.segment button[aria-checked=true] { background: #fff; color: var(--encre); }
 .seuil { display: flex; flex-direction: column; gap: 2px; }
 .gros { font: 600 52px/1.05 var(--titre); letter-spacing: -1.5px; }
 .unite { font-size: 20px; font-weight: 500; letter-spacing: 0; color: var(--gris2); }
@@ -126,7 +123,6 @@ a.bouton, a.bouton-sec { text-decoration: none; }
 .pin.pas_rentable { background: var(--rouge); }
 .pin.station { background: #fff; color: var(--encre); border-color: #8A9196; font-weight: 600; }
 .leaflet-popup-content .lien { margin: 0; height: auto; padding: 4px 0; }
-.prix-carbu { font-size: 12px; font-weight: 500; opacity: .85; }
 .cout-ici { font-size: 13px; }
 .cout-ici b { font: 600 22px var(--titre); color: var(--c); }
 .une-ligne { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -135,3 +131,4 @@ a.bouton, a.bouton-sec { text-decoration: none; }
 .cout-droite span { font-size: 11px; color: var(--gris); }
 .cout-droite.rentable b { color: var(--vert); } .cout-droite.marginal b { color: var(--orange); } .cout-droite.pas_rentable b { color: var(--rouge); }
 .liste li { padding: 10px 14px; }
+.mini-badge { border: 1px solid var(--bord); background: var(--fond); border-radius: 999px; padding: 4px 8px; min-height: 32px; font-size: 12px; font-weight: 600; color: var(--accent); cursor: pointer; white-space: nowrap; }

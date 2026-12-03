@@ -31,12 +31,6 @@ const vehicule = () => r().vehicules[r().actif];
 
 // ---------- Données ----------
 
-/** Prix local d'un carburant pour les boutons du haut. */
-function prixAffiche(c) {
-  const p = etat.carbus[c]?.prix ?? r().prixCarbuManuel[c];
-  return p > 0 ? `${fr(p, 3)} €/L` : 'prix ?';
-}
-
 function prixCarbu() {
   const c = vehicule().carburant;
   if (etat.carbu?.prix != null) return { prix: etat.carbu.prix, auto: true };
@@ -92,14 +86,17 @@ function afficherVerdict() {
   const s = r().saison === 'auto' ? saisonDuJour() : r().saison;
   $('#saison-chip').textContent = `${s === 'hiver' ? 'Hiver' : 'Été'} · ${fr(r().ce[s], 0)} kWh`;
 
-  const memeCarbu = (c) => r().vehicules.filter((x) => x.carburant === c).length > 1;
-  $('#vehicules').innerHTML = r().vehicules.map((x, i) =>
-    `<button type="button" role="radio" data-i="${i}" aria-checked="${i === r().actif}">${esc(memeCarbu(x.carburant) ? x.nom : CARBURANTS[x.carburant])}
-      <span class="prix-carbu">${prixAffiche(x.carburant)}</span></button>`).join('');
+  // Badge pour passer à la voiture suivante (SP95 ↔ gazole…)
+  const n = r().vehicules.length, suivante = r().vehicules[(r().actif + 1) % n];
+  const nomV = (x) => (r().vehicules.filter((y) => y.carburant === x.carburant).length > 1 ? x.nom : CARBURANTS[x.carburant]);
+  const badge = $('#autre-carbu');
+  badge.hidden = n < 2;
+  badge.textContent = `⇄ ${nomV(suivante)}`;
+  badge.setAttribute('aria-label', `Comparer avec ${nomV(suivante)}`);
 
   $('#rayon').value = r().rayon;
   $('#rayon-val').textContent = `${r().rayon} km`;
-  $('#carbu-nom').textContent = nomCarbu;
+  $('#carbu-nom').textContent = nomV(v);
   $('#cout-maison').textContent = `${fr(r().ce[s] * pm.prix)} €`;
   $('#info-maison').textContent = `${pm.libelle.replace(/ au .*/, '')} · ${fr(pm.prix, 4)} €/kWh`;
   $('#info-carbu').textContent = pc ? `${fr(pc.prix, 3)} €/L · ${fr(v.ct, 1).replace(',0', '')} L/100 km` : '';
@@ -299,10 +296,7 @@ function route() {
 function brancher() {
   window.addEventListener('hashchange', route);
 
-  $('#vehicules').addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    choisirVehicule(Number(b.dataset.i));
-  });
+  $('#autre-carbu').addEventListener('click', () => choisirVehicule((r().actif + 1) % r().vehicules.length));
   $('#rayon').addEventListener('input', (e) => { $('#rayon-val').textContent = `${e.target.value} km`; });
   $('#rayon').addEventListener('change', (e) => { r().rayon = Number(e.target.value); enregistrer(); majCarbu(); });
   $('#bornes-proches').addEventListener('click', (e) => {
