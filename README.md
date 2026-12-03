@@ -2,7 +2,7 @@
 
 Petite web app (PWA « Recharge ou Plein ? ») qui répond à une question : **à cette borne, recharger ma voiture électrique coûte-t-il moins cher que faire le plein d'essence ?**
 
-Elle compare, aux 100 km, le prix d'une recharge à une borne publique, le prix d'un plein à la station du coin et le prix d'une recharge à la maison. Projet perso, en V1 : pas de compte, pas de suivi, tes réglages restent sur ton téléphone.
+Elle compare, aux 100 km, le prix d'une recharge à une borne publique, le prix d'un plein à la station du coin et le prix d'une recharge à la maison. Sans compte ni suivi : les réglages restent dans le navigateur.
 
 <p>
   <img src="docs/captures/verdict.png" alt="Écran Verdict" width="250">
