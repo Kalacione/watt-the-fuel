@@ -23,7 +23,7 @@ const etat = {
   choix: null,          // { prix, source } : prix tapé pour une borne absente
   ouverte: null,        // id de la borne dépliée sur Verdict
   focus: null,          // id de la borne à montrer sur la carte
-  tri: 'distance', filtre: 'tout',
+  tri: 'distance', filtre: 'bornes', // Autour : 'bornes' | 'tout' | 'essence'
 };
 const r = () => etat.r;
 const enregistrer = () => sauver(etat.r);
@@ -211,7 +211,7 @@ const coutDroite = (c100, code) => (c100 == null ? '<span class="badge">prix ?</
 const majCourte = (iso) => (new Date(iso).toDateString() === new Date().toDateString() ? heure(iso) : dateCourte(iso));
 
 function afficherAutour() {
-  for (const b of document.querySelectorAll('#filtre button')) b.setAttribute('aria-checked', b.dataset.filtre === etat.filtre);
+  $('#filtre').value = etat.filtre;
   majTri();
   const ul = $('#liste');
   if (!r().position) { ul.innerHTML = '<li class="vide">Position inconnue : active la géolocalisation ou saisis ton code postal dans Réglages.</li>'; return; }
@@ -228,20 +228,20 @@ function afficherAutour() {
         <a href="${lienItineraire(b)}" target="_blank" rel="noopener">Y aller</a>` });
       const vieux = aReverifier(b.date), c100 = b.prix > 0 ? r().ce[s100] * b.prix : null;
       items.push({ d: b.distance, p: c100 ?? Infinity, html:
-        `<li data-id="${esc(b.id)}" class="${vieux ? 'vieux' : ''}"><div><span class="nom">${esc(b.nom)}</span>
-          <span class="petit une-ligne">Borne · ${fr(b.distance, 1)} km · ${b.prix > 0 ? `${fr(b.prix)} €/kWh` : 'prix inconnu'}${b.origine === 'saisi' ? ' · saisi' : ''}${b.frais_en_plus ? ' · + frais' : ''}${vieux ? ' · à revérifier' : ''}</span></div>
+        `<li data-id="${esc(b.id)}"><div><span class="nom">${esc(b.nom)}</span>
+          <span class="petit une-ligne"><b class="dist">${fr(b.distance, 1)} km</b> · Borne · ${b.prix > 0 ? `${fr(b.prix)} €/kWh` : 'prix inconnu'}${b.origine === 'saisi' ? ' · saisi' : ''}${b.frais_en_plus ? ' · + frais' : ''}${vieux ? ' · à revérifier' : ''}</span></div>
           <span class="ligne">${coutDroite(c100, code)}
           ${b.origine === 'saisi' ? `<button type="button" class="suppr" data-suppr="${esc(b.id)}" aria-label="Supprimer ce prix">✕</button>` : ''}</span></li>` });
     }
   }
   if (etat.filtre !== 'bornes' && etat.carbu?.stations) {
     for (const st of etat.carbu.stations) {
-      pinsStations.push({ ...st, label: fr(st.prix, 3), html:
+      pinsStations.push({ ...st, id: `st-${st.id}`, label: fr(st.prix, 3), html:
         `<b>${esc(st.nom)}</b><br>${fr(v.ct * st.prix)} € les 100 km (${esc(nomCarbu)} ${fr(st.prix, 3)} €/L)<br><a href="${lienItineraire(st)}" target="_blank" rel="noopener">Y aller</a>` });
       const c100 = v.ct * st.prix;
       items.push({ d: st.distance, p: c100, html:
-        `<li><div><span class="nom">${esc(st.nom)}</span>
-          <span class="petit une-ligne">${esc(nomCarbu)} · ${fr(st.distance, 1)} km · ${fr(st.prix, 3)} €/L · màj ${majCourte(st.maj)}</span></div>
+        `<li data-id="st-${esc(st.id)}"><div><span class="nom">${esc(st.nom)}</span>
+          <span class="petit une-ligne"><b class="dist">${fr(st.distance, 1)} km</b> · ${esc(nomCarbu)} · ${fr(st.prix, 3)} €/L · màj ${majCourte(st.maj)}</span></div>
           ${coutDroite(c100, 'station')}</li>` });
     }
   }
@@ -329,23 +329,24 @@ function brancher() {
   $('#carte-verdict').addEventListener('click', (e) => {
     if (e.target.id !== 'memoriser') return;
     location.hash = '#autour';
-    const f = $('#form-saisie'); f.prix.value = etat.choix.prix; f.nom.focus();
+    $('#ajout').open = true; const f = $('#form-saisie'); f.prix.value = etat.choix.prix; f.nom.focus();
   });
 
   // Autour
-  $('#filtre').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { etat.filtre = b.dataset.filtre; afficherAutour(); } });
+  $('#filtre').addEventListener('change', (e) => { etat.filtre = e.target.value; afficherAutour(); });
   $('#liste').addEventListener('click', (e) => {
     const s = e.target.closest('[data-suppr]');
     if (s) { r().mesPrix = r().mesPrix.filter((m) => cleSaisie(m) !== s.dataset.suppr); enregistrer(); toutAfficher(); return; }
+    // Autour = la carte : un clic centre la carte sur la ligne et ouvre sa bulle.
     const li = e.target.closest('li[data-id]');
-    if (li) ouvrirBorne(li.dataset.id, true);
+    if (li) { $('#carte').scrollIntoView({ behavior: 'smooth', block: 'start' }); montrer(li.dataset.id); }
   });
   $('#form-saisie').addEventListener('submit', (e) => {
     e.preventDefault();
     const f = e.target, prix = parseFloat(String(f.prix.value).replace(',', '.'));
     if (!r().position) { alerteSaisie('Position inconnue : impossible de placer la borne.'); return; }
     const n = nouvelleSaisie({ nom: f.nom.value.trim(), prix, position: r().position });
-    r().mesPrix.push(n); enregistrer(); f.reset();
+    r().mesPrix.push(n); enregistrer(); f.reset(); $('#ajout').open = false;
     etat.choix = null; $('#prix-borne').value = '';
     etat.ouverte = cleSaisie(n);
     toutAfficher();

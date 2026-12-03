@@ -81,4 +81,6 @@ Les prix utilisent des chiffres à chasse fixe (`font-variant-numeric: tabular-n
 - **Pastille de prix** (liste Verdict) : prix en gros dans un cartouche coloré de largeur fixe, verdict en couleur centré dessous.
 - **Coût aux 100 km** (liste Autour, cartes du haut) : le chiffre que l'on compare ; unités toujours écrites (€/L, €/kWh, /100 km).
 - **Cartes** : fond blanc, rayon 16 px, ombre légère. Bandeau du haut : fond encre, rayon 24 px en bas.
+- **Onglets du bas** : icône au trait (2 px, couleur du texte) au-dessus du libellé ; onglet actif en turquoise foncé, icône posée sur une pilule `#DDF1EE`.
+- **Liste déroulante** : pilule blanche bordée, chevron maison à droite, libellés d'un mot.
 - **Cibles tactiles** : 44 px minimum.

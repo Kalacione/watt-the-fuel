@@ -67,8 +67,10 @@ input[type=range] { accent-color: var(--accent); width: 100%; margin: 0; height:
 .liste li { background: #fff; border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .liste li > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .liste .nom { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.liste .vieux { opacity: .55; }
 .liste li[data-id] { cursor: pointer; }
+.liste .dist { color: var(--encre); font-weight: 700; }
+.filtre { appearance: none; -webkit-appearance: none; font: inherit; font-size: 14px; font-weight: 600; min-height: 40px; padding: 0 34px 0 14px; border: 1px solid var(--bord); border-radius: 999px; color: var(--encre); cursor: pointer;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2312171C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center / 12px 8px; }
 .badge { font-size: 12px; font-weight: 700; padding: 5px 9px; border-radius: 999px; white-space: nowrap; background: #EEF0EE; }
 .badge.rentable { color: var(--vert); background: var(--vert-f); }
 .badge.marginal { color: var(--orange); background: var(--orange-f); }
@@ -101,8 +103,11 @@ input[type=range] { accent-color: var(--accent); width: 100%; margin: 0; height:
 .pied { margin: 16px 20px 0; text-align: center; font-size: 12px; }
 
 .nav { position: fixed; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(3, 1fr); max-width: 480px; margin: 0 auto; border-top: 1px solid #E1E4E6; background: #fff; padding-bottom: env(safe-area-inset-bottom); }
-.nav a { height: 60px; display: grid; place-items: center; font-size: 13px; color: var(--gris); text-decoration: none; }
+.nav a { height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 600; color: var(--gris); text-decoration: none; }
+.nav .ico { width: 56px; height: 30px; border-radius: 999px; display: grid; place-items: center; transition: background .15s; }
+.nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .nav a[aria-current=page] { color: var(--accent); font-weight: 700; }
+.nav a[aria-current=page] .ico { background: #DDF1EE; }
 .titre-bloc.bloc { margin: 20px 20px 8px; }
 .formulaire .titre-bloc { margin: 0; }
 .formulaire p { margin: 0; }
@@ -146,3 +151,7 @@ a.bouton, a.bouton-sec { text-decoration: none; }
 /* La pompe fait office de « ! » : même hauteur que les capitales, posée sur la ligne de base. */
 /* « ! » de la pompe = hauteur des capitales, son point posé sur la ligne de base */
 .logo { height: 1em; width: auto; vertical-align: -0.16em; margin-left: 0.22em; }
+.ajout { margin-top: 12px; }
+.ajout summary { list-style: none; cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--bord); border-radius: 12px; font-weight: 600; color: var(--accent); }
+.ajout summary::-webkit-details-marker { display: none; }
+.ajout[open] summary { border-style: solid; margin-bottom: 8px; }

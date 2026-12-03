@@ -70,11 +70,11 @@
 <!-- 2. Autour de toi : carte + liste -->
 <section id="autour" class="vue" hidden>
   <header class="entete"><h1>Autour de toi</h1>
-    <div id="filtre" class="pilules" role="radiogroup" aria-label="Afficher">
-      <button type="button" role="radio" data-filtre="tout">Tout</button>
-      <button type="button" role="radio" data-filtre="bornes">Bornes</button>
-      <button type="button" role="radio" data-filtre="essence">Essence</button>
-    </div>
+    <select id="filtre" class="filtre" aria-label="Afficher">
+      <option value="bornes">Bornes</option>
+      <option value="tout">Tout</option>
+      <option value="essence">Stations</option>
+    </select>
   </header>
   <div id="carte" class="carte-osm bloc" role="region" aria-label="Carte des bornes et stations"></div>
   <div class="pilules bloc tri" id="tri" role="radiogroup" aria-label="Trier la liste">
@@ -83,13 +83,15 @@
     <button type="button" role="radio" data-tri="prix">Prix ↑</button>
   </div>
   <ul id="liste" class="liste"></ul>
-  <form id="form-saisie" class="bloc carte formulaire">
-    <h2 class="titre-bloc">Saisir le prix d'une borne</h2>
-    <p class="petit">La position du moment est enregistrée avec le prix. Prix au kWh uniquement.</p>
+  <details id="ajout" class="bloc ajout">
+  <summary>＋ Ajouter une borne ici</summary>
+  <form id="form-saisie" class="carte formulaire">
+    <p class="petit">À faire <b>sur place, devant la borne</b> : elle est placée là où tu es maintenant. Prix au kWh uniquement.</p>
     <label>Nom <input name="nom" type="text" placeholder="Parking centre" maxlength="60"></label>
     <label>Prix (€/kWh) <input name="prix" type="number" inputmode="decimal" step="0.01" min="0.01" required></label>
     <button type="submit" class="bouton">Enregistrer</button>
   </form>
+  </details>
 </section>
 
 <!-- 3. Réglages -->
@@ -168,9 +170,9 @@
 <footer class="pied"><a href="#sources">Sources et licences</a></footer>
 
 <nav class="nav" aria-label="Navigation">
-  <a href="#verdict">Verdict</a>
-  <a href="#autour">Autour</a>
-  <a href="#reglages">Réglages</a>
+  <a href="#verdict"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1.2"/></svg></span>Verdict</a>
+  <a href="#autour"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span>Autour</a>
+  <a href="#reglages"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span>Réglages</a>
 </nav>
 </div>
 </body>
