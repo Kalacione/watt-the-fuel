@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { mediane, lireStations, urlStations, prixLocal } from '../js/carburants.js';
 import { fusionner, autour, aReverifier, nouvelleSaisie } from '../js/bornes.js';
-import { distanceKm } from '../js/geo.js';
+import { distanceKm, nomCommune } from '../js/geo.js';
 import { normaliser, importer, exporter, prixMaison, charger, sauver, DEFAUTS } from '../js/reglages.js';
 import { vueVerdict, fr } from '../js/verdict.js';
 
@@ -127,4 +127,10 @@ test('verdict : seuil affiché = seuil F3 × (1 − 20 %), sans borne pas de ver
 import { lienItineraire } from '../js/carte.js';
 test('lien d’itinéraire vers la borne', () => {
   assert.equal(lienItineraire({ lat: 43.2, lon: 6.1 }), 'https://www.google.com/maps/dir/?api=1&destination=43.2,6.1');
+});
+
+test('nomCommune : nom sous le point, null si erreur', async () => {
+  const ok = async () => ({ ok: true, json: async () => [{ nom: 'Paris' }] });
+  assert.equal(await nomCommune({ lat: 48.85, lon: 2.35 }, ok), 'Paris');
+  assert.equal(await nomCommune({ lat: 0, lon: 0 }, async () => { throw new Error('hors ligne'); }), null);
 });

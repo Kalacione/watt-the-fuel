@@ -26,5 +26,13 @@ export async function positionCodePostal(cp, fetchFn = fetch) {
   const [c] = await rep.json();
   if (!c?.centre) throw new Error('Code postal inconnu');
   const [lon, lat] = c.centre.coordinates;
-  return { lat, lon, source: `${cp} ${c.nom}` };
+  return { lat, lon, source: `${cp} ${c.nom}`, nom: c.nom };
+}
+
+/** Nom de la commune sous un point (même API). null si inconnue ou hors ligne. */
+export async function nomCommune({ lat, lon }, fetchFn = fetch) {
+  try {
+    const rep = await fetchFn(`https://geo.api.gouv.fr/communes?lat=${lat}&lon=${lon}&fields=nom&limit=1`);
+    return rep.ok ? (await rep.json())[0]?.nom ?? null : null;
+  } catch { return null; }
 }
