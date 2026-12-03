@@ -117,9 +117,9 @@ function afficherVerdict() {
     saison: r().saison, gainMin: r().gainMin, nomCarbu });
   $('#seuil').textContent = fr(vue.seuilVert);
   const c = etat.carbu;
-  const origine = !pc.auto ? 'prix saisi' :
-    `médiane de ${c.nb} station${c.nb > 1 ? 's' : ''} à ${r().rayon} km, ${c.horsLigne ? 'hors ligne, lu le ' + dateCourte(c.lu_le) + ' à ' : 'lu à '}${heure(c.lu_le)}`;
-  $('#seuil-detail').textContent = `${Math.round(r().gainMin * 100)} % moins cher que le ${nomCarbu} (${fr(pc.prix, 3)} €/L, ${origine})`;
+  const origine = !pc.auto ? 'prix saisi'
+    : `${c.nb} station${c.nb > 1 ? 's' : ''}, ${c.horsLigne ? 'hors ligne, ' + dateCourte(c.lu_le) + ' ' : ''}${heure(c.lu_le)}`;
+  $('#seuil-detail').textContent = `${Math.round(r().gainMin * 100)} % moins cher que le ${nomCarbu} · ${origine}`;
   $('#cout-carbu').textContent = `${fr(vue.coutCarbu)} €`;
 
   afficherBornesProches();

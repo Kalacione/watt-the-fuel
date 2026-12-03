@@ -25,13 +25,13 @@
       <span id="saison-chip" class="chip"></span>
     </div>
     <div class="seuil">
-      <span class="petit">Une borne vaut le coup sous</span>
-      <span class="gros"><span id="seuil">–</span><span class="unite"> €/kWh</span></span>
+      <div class="ligne-seuil"><span>Rentable sous</span><span class="gros"><span id="seuil">–</span><span class="unite"> €/kWh</span></span></div>
       <span id="seuil-detail" class="petit"></span>
     </div>
-    <div class="rayon">
-      <div class="ligne petit"><label for="rayon">Rayon de recherche</label><strong id="rayon-val"></strong></div>
+    <div class="rayon ligne petit">
+      <label for="rayon">Rayon</label>
       <input id="rayon" type="range" min="1" max="25" step="1">
+      <strong id="rayon-val"></strong>
     </div>
   </section>
 
