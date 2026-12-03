@@ -329,7 +329,7 @@ function brancher() {
   $('#carte-verdict').addEventListener('click', (e) => {
     if (e.target.id !== 'memoriser') return;
     location.hash = '#autour';
-    const f = $('#form-saisie'); f.prix.value = etat.choix.prix; f.nom.focus();
+    $('#ajout').open = true; const f = $('#form-saisie'); f.prix.value = etat.choix.prix; f.nom.focus();
   });
 
   // Autour
@@ -346,7 +346,7 @@ function brancher() {
     const f = e.target, prix = parseFloat(String(f.prix.value).replace(',', '.'));
     if (!r().position) { alerteSaisie('Position inconnue : impossible de placer la borne.'); return; }
     const n = nouvelleSaisie({ nom: f.nom.value.trim(), prix, position: r().position });
-    r().mesPrix.push(n); enregistrer(); f.reset();
+    r().mesPrix.push(n); enregistrer(); f.reset(); $('#ajout').open = false;
     etat.choix = null; $('#prix-borne').value = '';
     etat.ouverte = cleSaisie(n);
     toutAfficher();

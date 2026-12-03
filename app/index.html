@@ -83,13 +83,15 @@
     <button type="button" role="radio" data-tri="prix">Prix ↑</button>
   </div>
   <ul id="liste" class="liste"></ul>
-  <form id="form-saisie" class="bloc carte formulaire">
-    <h2 class="titre-bloc">Saisir le prix d'une borne</h2>
-    <p class="petit">La position du moment est enregistrée avec le prix. Prix au kWh uniquement.</p>
+  <details id="ajout" class="bloc ajout">
+  <summary>＋ Ajouter une borne ici</summary>
+  <form id="form-saisie" class="carte formulaire">
+    <p class="petit">À faire <b>sur place, devant la borne</b> : elle est placée là où tu es maintenant. Prix au kWh uniquement.</p>
     <label>Nom <input name="nom" type="text" placeholder="Parking centre" maxlength="60"></label>
     <label>Prix (€/kWh) <input name="prix" type="number" inputmode="decimal" step="0.01" min="0.01" required></label>
     <button type="submit" class="bouton">Enregistrer</button>
   </form>
+  </details>
 </section>
 
 <!-- 3. Réglages -->
