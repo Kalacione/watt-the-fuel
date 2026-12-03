@@ -123,3 +123,8 @@ test('verdict : seuil affiché = seuil F3 × (1 − 20 %), sans borne pas de ver
   assert.equal(fr(v.seuilVert), '0,51');
   assert.equal(fr(v.coutMaison), '4,40');
 });
+
+import { lienItineraire } from '../js/carte.js';
+test('lien d’itinéraire vers la borne', () => {
+  assert.equal(lienItineraire({ lat: 43.2, lon: 6.1 }), 'https://www.google.com/maps/dir/?api=1&destination=43.2,6.1');
+});

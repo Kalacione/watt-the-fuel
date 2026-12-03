@@ -5,7 +5,8 @@ import { positionGps, positionCodePostal } from './geo.js';
 import { prixLocal } from './carburants.js';
 import { chargerOfficielles, fusionner, autour, aReverifier, nouvelleSaisie, cleSaisie } from './bornes.js';
 import { vueVerdict, fr } from './verdict.js';
-import { comparer, saison as saisonDuJour } from './calcul.js';
+import { saison as saisonDuJour } from './calcul.js';
+import { dessinerCarte, redimensionner, montrer, lienItineraire } from './carte.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -16,9 +17,12 @@ const etat = {
   r: charger(),
   tarifs: { date_effet: '2026-08-01', options: [{ id: 'base', nom: 'Bleu Base', prix: 0.2001 }] },
   officielles: { bornes: [] },
-  carbu: null,          // résultat de prixLocal()
+  carbus: {},           // résultat de prixLocal() par carburant
+  carbu: null,          // celui de la voiture active
   carbuErreur: null,
-  choix: null,          // { prix, source, id }
+  choix: null,          // { prix, source } : prix tapé pour une borne absente
+  ouverte: null,        // id de la borne dépliée sur Verdict
+  focus: null,          // id de la borne à montrer sur la carte
   tri: 'distance', filtre: 'tout',
 };
 const r = () => etat.r;
@@ -54,15 +58,24 @@ async function localiser() {
 }
 
 async function majCarbu() {
-  etat.carbu = null; etat.carbuErreur = null;
+  etat.carbus = {};
   if (!r().position) { await localiser(); }
-  if (!r().position) return toutAfficher();
-  try {
-    etat.carbu = await prixLocal(vehicule().carburant, r().position, r().rayon);
-    if (etat.carbu.prix == null) etat.carbuErreur = `Aucune station avec un prix récent dans ${r().rayon} km : élargis le rayon.`;
-  } catch {
-    etat.carbuErreur = 'Prix carburant indisponible (réseau ou API).';
+  if (r().position) {
+    // Un appel par carburant des voitures déclarées (cache 1 h), pour afficher chaque prix local.
+    const carbus = [...new Set(r().vehicules.map((v) => v.carburant))];
+    const res = await Promise.allSettled(carbus.map((c) => prixLocal(c, r().position, r().rayon)));
+    carbus.forEach((c, i) => { if (res[i].status === 'fulfilled') etat.carbus[c] = res[i].value; });
   }
+  choisirVehicule(r().actif);
+}
+
+/** Change la voiture de référence active, sans rappeler l'API. */
+function choisirVehicule(i) {
+  r().actif = i; enregistrer();
+  etat.carbu = etat.carbus[vehicule().carburant] || null;
+  etat.carbuErreur = !r().position ? etat.carbuErreur
+    : !etat.carbu ? 'Prix carburant indisponible (réseau ou API).'
+    : etat.carbu.prix == null ? `Aucune station avec un prix récent dans ${r().rayon} km : élargis le rayon.` : null;
   toutAfficher();
 }
 
@@ -73,14 +86,20 @@ function afficherVerdict() {
   const s = r().saison === 'auto' ? saisonDuJour() : r().saison;
   $('#saison-chip').textContent = `${s === 'hiver' ? 'Hiver' : 'Été'} · ${fr(r().ce[s], 0)} kWh`;
 
-  const memeCarbu = (c) => r().vehicules.filter((x) => x.carburant === c).length > 1;
-  $('#vehicules').innerHTML = r().vehicules.map((x, i) =>
-    `<button type="button" role="radio" data-i="${i}" aria-checked="${i === r().actif}">${esc(memeCarbu(x.carburant) ? x.nom : CARBURANTS[x.carburant])} · ${fr(x.ct, 1).replace(',0', '')} L</button>`).join('');
+  // Badge pour passer à la voiture suivante (SP95 ↔ gazole…)
+  const n = r().vehicules.length, suivante = r().vehicules[(r().actif + 1) % n];
+  const nomV = (x) => (r().vehicules.filter((y) => y.carburant === x.carburant).length > 1 ? x.nom : CARBURANTS[x.carburant]);
+  const badge = $('#autre-carbu');
+  badge.hidden = n < 2;
+  badge.textContent = `⇄ ${nomV(suivante)}`;
+  badge.setAttribute('aria-label', `Comparer avec ${nomV(suivante)}`);
 
   $('#rayon').value = r().rayon;
   $('#rayon-val').textContent = `${r().rayon} km`;
-  $('#carbu-nom').textContent = nomCarbu;
+  $('#carbu-nom').textContent = nomV(v);
   $('#cout-maison').textContent = `${fr(r().ce[s] * pm.prix)} €`;
+  $('#info-maison').textContent = `${pm.libelle.replace(/ au .*/, '')} · ${fr(pm.prix, 4)} €/kWh`;
+  $('#info-carbu').textContent = pc ? `${fr(pc.prix, 3)} €/L · ${fr(v.ct, 1).replace(',0', '')} L/100 km` : '';
 
   // Alertes (position, API)
   const alerte = $('#alerte');
@@ -90,7 +109,7 @@ function afficherVerdict() {
   if (!pc) {
     $('#seuil').textContent = '–'; $('#seuil-detail').textContent = `Prix du ${nomCarbu} inconnu`;
     $('#cout-carbu').textContent = '–'; $('#carte-verdict').hidden = true;
-    afficherBornesProches(null);
+    afficherBornesProches();
     return;
   }
 
@@ -98,79 +117,131 @@ function afficherVerdict() {
     saison: r().saison, gainMin: r().gainMin, nomCarbu });
   $('#seuil').textContent = fr(vue.seuilVert);
   const c = etat.carbu;
-  const origine = !pc.auto ? 'prix saisi' :
-    `médiane de ${c.nb} station${c.nb > 1 ? 's' : ''} à ${r().rayon} km, ${c.horsLigne ? 'hors ligne, lu le ' + dateCourte(c.lu_le) + ' à ' : 'lu à '}${heure(c.lu_le)}`;
-  $('#seuil-detail').textContent = `${Math.round(r().gainMin * 100)} % moins cher que le ${nomCarbu} (${fr(pc.prix, 3)} €/L, ${origine})`;
+  const origine = !pc.auto ? 'prix saisi'
+    : `${c.nb} station${c.nb > 1 ? 's' : ''}, ${c.horsLigne ? 'hors ligne, ' + dateCourte(c.lu_le) + ' ' : ''}${heure(c.lu_le)}`;
+  $('#seuil-detail').textContent = `${Math.round(r().gainMin * 100)} % moins cher que le ${nomCarbu} · ${origine}`;
   $('#cout-carbu').textContent = `${fr(vue.coutCarbu)} €`;
 
-  afficherBornesProches(vue);
-  const el = $('#carte-verdict'), vd = vue.verdict;
+  afficherBornesProches();
+  const el = $('#carte-verdict'), vd = vue.verdict && { ...vue.verdict, coutCarbu: vue.coutCarbu, coutMaison: vue.coutMaison };
   el.hidden = !vd;
   if (!vd) return;
   el.className = `verdict ${vd.code}`;
-  const j = vd.jauge;
-  el.innerHTML = `
+  el.innerHTML = htmlVerdict(vd, etat.choix.source) +
+    '<button type="button" class="lien" id="memoriser">Mémoriser ce prix pour cette borne</button>';
+}
+
+const LIBELLE = { rentable: 'Rentable', marginal: 'Limite', pas_rentable: 'Pas rentable' };
+
+/** Verdict d'une borne au prix donné (null si prix carburant ou borne inconnu). */
+function verdictBorne(prix) {
+  const { v, pc, pm, nomCarbu } = contexte();
+  if (!pc || !(prix > 0)) return null;
+  const vue = vueVerdict({ ce: r().ce, ct: v.ct, pt: pc.prix, prixBorne: prix, prixMaison: pm.prix,
+    saison: r().saison, gainMin: r().gainMin, nomCarbu });
+  return { ...vue.verdict, coutCarbu: vue.coutCarbu, coutMaison: vue.coutMaison };
+}
+
+/** Détail d'un verdict : titre, texte, coûts aux 100 km, jauge ×N maison. */
+function htmlVerdict(vd, source) {
+  const { nomCarbu, pm } = contexte(), j = vd.jauge;
+  return `
     <span class="tag"><span class="ico" aria-hidden="true">${vd.icone}</span>${vd.tag}</span>
     <span class="titre">${esc(vd.titre)}</span>
     <span class="detail">${esc(vd.detail)}</span>
-    ${j ? `<div class="ligne"><span class="petit">Cette borne vs ta maison</span><span class="mult">×${fr(j.mult)}</span></div>
+    <div class="cout-ici"><b>${fr(vd.coutBorne)} €</b> les 100 km ici <span class="etiq">· ${esc(source)}</span></div>
+    ${j ? `<div class="ligne"><span class="petit">Prix de cette borne comparé à ta maison</span><span class="mult">×${fr(j.mult)}</span></div>
     <div class="jauge" role="img" aria-label="La borne coûte ${fr(j.mult)} fois le prix maison">
       <i class="z1" style="width:${j.wVert}%"></i><i class="z2" style="width:${j.wOrange}%"></i><i class="z3"></i>
       <span class="curseur" style="left:${j.curseur}%"></span></div>
-    <div class="ligne petit"><span>×1 maison</span><span>vert sous ×${fr(j.multVert, 1)} · ${esc(nomCarbu)} ×${fr(j.multEq, 1)}</span><span>×5</span></div>` : ''}
-    <span class="petit">30 kWh : ${fr(vd.cout30)} € ici, ${fr(vd.cout30Maison)} € à la maison (${esc(pm.libelle)}) · ${esc(etat.choix.source)}</span>
-    ${etat.choix.id == null && etat.choix.source === 'saisi à l’instant' ? '<button type="button" class="lien" id="memoriser">Mémoriser ce prix pour cette borne</button>' : ''}`;
+    <span class="petit">Rentable sous ${fr(j.multVert * pm.prix)} €/kWh (×${fr(j.multVert, 1)} le prix maison). Au-dessus de ${fr(j.multEq * pm.prix)} €/kWh (×${fr(j.multEq, 1)}), le ${esc(nomCarbu)} revient moins cher.</span>` : ''}`;
 }
 
-function afficherBornesProches(vue) {
-  const proches = bornesAutour('distance').filter((b) => b.prix > 0).slice(0, 2);
-  $('#bornes-proches').innerHTML = proches.length ? proches.map((b) =>
-    `<button type="button" data-id="${esc(b.id)}" aria-pressed="${etat.choix?.id === b.id}">
-      <b>${esc(b.nom)}</b>
-      <span class="petit"><strong>${fr(b.prix)} €</strong> · ${fr(b.distance, 1)} km · ${b.origine === 'officiel' ? 'officiel' : 'saisi'}${b.frais_en_plus ? ' · + frais' : ''}</span></button>`).join('')
-    : `<span class="petit">${r().position ? 'Aucune borne connue dans ce rayon.' : 'Position inconnue.'}</span>`;
+const sourceBorne = (b) => (b.origine === 'officiel' ? `officiel, tarif du ${dateCourte(b.date)}` : `saisi par toi le ${dateCourte(b.date)}`);
+const MAX_LISTE = 20;
+
+function afficherBornesProches() {
+  majTri();
+  const ul = $('#bornes-proches');
+  if (!r().position) { ul.innerHTML = '<li class="vide">Position inconnue.</li>'; $('#nb-bornes').textContent = ''; return; }
+  const toutes = bornesAutour(etat.tri).filter((b) => b.prix > 0);
+  $('#nb-bornes').textContent = toutes.length ? `(${toutes.length})` : '';
+  ul.innerHTML = toutes.length ? toutes.slice(0, MAX_LISTE).map((b) => {
+    const vd = verdictBorne(b.prix), ouverte = etat.ouverte === b.id;
+    return `<li class="borne ${ouverte ? 'ouverte' : ''}" id="borne-${esc(b.id)}">
+      <button type="button" class="borne-tete" data-id="${esc(b.id)}" aria-expanded="${ouverte}">
+        <div><span class="nom">${esc(b.nom)}</span>
+          <span class="petit">${fr(b.distance, 1)} km · ${b.origine === 'officiel' ? 'officiel' : 'saisi'}${b.frais_en_plus ? ' · + frais' : ''}${aReverifier(b.date) ? ' · à revérifier' : ''}</span></div>
+        <span class="pastille ${vd?.code || ''}"><b class="badge ${vd?.code || ''}">${fr(b.prix)} €</b><span>${vd ? LIBELLE[vd.code] : ''}</span></span>
+      </button>
+      ${ouverte && vd ? `<div class="verdict ${vd.code}">${htmlVerdict(vd, sourceBorne(b))}
+        <div class="deux"><a class="bouton-sec" href="#autour" data-carte="${esc(b.id)}">Voir sur la carte</a>
+        <a class="bouton" href="${lienItineraire(b)}" target="_blank" rel="noopener">Y aller</a></div></div>` : ''}
+    </li>`;
+  }).join('') + (toutes.length > MAX_LISTE ? `<li class="vide">+ ${toutes.length - MAX_LISTE} autres : réduis le rayon ou passe par Autour.</li>` : '')
+    : '<li class="vide">Aucune borne avec un prix connu dans ce rayon.</li>';
 }
 
-function choisirBorne(id) {
-  const b = bornesAutour().find((x) => x.id === id);
-  if (!b) return;
-  etat.choix = { prix: b.prix, id: b.id, source: b.origine === 'officiel' ? `officiel, tarif du ${dateCourte(b.date)}` : `saisi le ${dateCourte(b.date)}` };
-  $('#prix-borne').value = b.prix;
-  afficherVerdict();
+/** Ouvre une borne sur l'écran Verdict (depuis la liste, la carte ou Autour). */
+function ouvrirBorne(id, aller = false) {
+  etat.ouverte = etat.ouverte === id && !aller ? null : id;
+  afficherBornesProches();
+  if (aller) { location.hash = '#verdict'; }
+  requestAnimationFrame(() => document.getElementById(`borne-${id}`)?.scrollIntoView({ block: 'nearest' }));
+}
+
+function majTri() {
+  for (const b of document.querySelectorAll('.tri button')) b.setAttribute('aria-checked', b.dataset.tri === etat.tri);
 }
 
 // ---------- Écran Autour ----------
 
+/** Coût aux 100 km en gros, à droite d'une ligne de la liste Autour. */
+const coutDroite = (c100, code) => (c100 == null ? '<span class="badge">prix ?</span>'
+  : `<span class="cout-droite ${code}"><b>${fr(c100)} €</b><span>/100 km</span></span>`);
+
+/** Heure seule si c'est aujourd'hui, sinon la date. */
+const majCourte = (iso) => (new Date(iso).toDateString() === new Date().toDateString() ? heure(iso) : dateCourte(iso));
+
 function afficherAutour() {
   for (const b of document.querySelectorAll('#filtre button')) b.setAttribute('aria-checked', b.dataset.filtre === etat.filtre);
-  for (const b of document.querySelectorAll('#tri button')) b.setAttribute('aria-checked', b.dataset.tri === etat.tri);
+  majTri();
   const ul = $('#liste');
   if (!r().position) { ul.innerHTML = '<li class="vide">Position inconnue : active la géolocalisation ou saisis ton code postal dans Réglages.</li>'; return; }
 
-  const { v, pc, pm, nomCarbu } = contexte();
-  const s = r().saison === 'auto' ? saisonDuJour() : r().saison;
-  const items = [];
+  const { v, nomCarbu } = contexte();
+  const s100 = r().saison === 'auto' ? saisonDuJour() : r().saison;
+  const items = [], pinsBornes = [], pinsStations = [];
   if (etat.filtre !== 'essence') {
     for (const b of bornesAutour(etat.tri)) {
-      let code = '';
-      if (b.prix > 0 && pc) code = comparer({ ce: r().ce, ct: { ete: v.ct, hiver: v.ct }, pt: pc.prix, prixBorne: b.prix, saison: s, gainMin: r().gainMin }).verdict;
-      const vieux = aReverifier(b.date);
-      items.push({ d: b.distance, p: b.prix ?? Infinity, html:
+      const code = verdictBorne(b.prix)?.code || '';
+      pinsBornes.push({ ...b, code, label: b.prix > 0 ? fr(b.prix) : '?', html:
+        `<b>${esc(b.nom)}</b><br>${b.prix > 0 ? `${fr(r().ce[s100] * b.prix)} € les 100 km (${fr(b.prix)} €/kWh)${code ? ` · ${LIBELLE[code]}` : ''}` : 'prix inconnu'}<br>
+        ${b.prix > 0 ? `<button type="button" class="lien" data-voir="${esc(b.id)}">Voir le verdict</button>` : ''}
+        <a href="${lienItineraire(b)}" target="_blank" rel="noopener">Y aller</a>` });
+      const vieux = aReverifier(b.date), c100 = b.prix > 0 ? r().ce[s100] * b.prix : null;
+      items.push({ d: b.distance, p: c100 ?? Infinity, html:
         `<li data-id="${esc(b.id)}" class="${vieux ? 'vieux' : ''}"><div><span class="nom">${esc(b.nom)}</span>
-          <span class="petit">${fr(b.distance, 1)} km · ${b.origine === 'officiel' ? 'officiel, tarif' : 'saisi par toi'} du ${dateCourte(b.date)}${vieux ? ' · à revérifier' : ''}${b.frais_en_plus ? ' · + frais' : ''}${b.prix_kwh_min < b.prix_kwh ? ` · dès ${fr(b.prix_kwh_min)} € en heures creuses` : ''}${b.puissance_kw ? ` · ${b.puissance_kw} kW` : ''}</span></div>
-          <span class="ligne">${b.prix > 0 ? `<span class="badge ${code}">${fr(b.prix)} · ×${fr(b.prix / pm.prix)}</span>` : '<span class="badge">prix ?</span>'}
+          <span class="petit une-ligne">Borne · ${fr(b.distance, 1)} km · ${b.prix > 0 ? `${fr(b.prix)} €/kWh` : 'prix inconnu'}${b.origine === 'saisi' ? ' · saisi' : ''}${b.frais_en_plus ? ' · + frais' : ''}${vieux ? ' · à revérifier' : ''}</span></div>
+          <span class="ligne">${coutDroite(c100, code)}
           ${b.origine === 'saisi' ? `<button type="button" class="suppr" data-suppr="${esc(b.id)}" aria-label="Supprimer ce prix">✕</button>` : ''}</span></li>` });
     }
   }
   if (etat.filtre !== 'bornes' && etat.carbu?.stations) {
     for (const st of etat.carbu.stations) {
-      items.push({ d: st.distance, p: st.prix + 1000, html: // +1000 : stations après les bornes en tri par prix
-        `<li><div><span class="nom">${esc(st.nom)}</span><span class="petit">${fr(st.distance, 1)} km · prix officiel · màj ${dateCourte(st.maj)} ${heure(st.maj)}</span></div>
-          <span class="badge">${esc(nomCarbu)} ${fr(st.prix, 3)}</span></li>` });
+      pinsStations.push({ ...st, label: fr(st.prix, 3), html:
+        `<b>${esc(st.nom)}</b><br>${fr(v.ct * st.prix)} € les 100 km (${esc(nomCarbu)} ${fr(st.prix, 3)} €/L)<br><a href="${lienItineraire(st)}" target="_blank" rel="noopener">Y aller</a>` });
+      const c100 = v.ct * st.prix;
+      items.push({ d: st.distance, p: c100, html:
+        `<li><div><span class="nom">${esc(st.nom)}</span>
+          <span class="petit une-ligne">${esc(nomCarbu)} · ${fr(st.distance, 1)} km · ${fr(st.prix, 3)} €/L · màj ${majCourte(st.maj)}</span></div>
+          ${coutDroite(c100, 'station')}</li>` });
     }
   }
   items.sort((a, b) => (etat.tri === 'prix' ? a.p - b.p : a.d - b.d));
   ul.innerHTML = items.length ? items.map((x) => x.html).join('') : `<li class="vide">Rien dans un rayon de ${r().rayon} km.</li>`;
+  dessinerCarte($('#carte'), { position: r().position, rayon: r().rayon, bornes: pinsBornes, stations: pinsStations,
+    onBorne: (id) => ouvrirBorne(id, true) });
 }
 
 // ---------- Écran Réglages ----------
@@ -214,6 +285,10 @@ function route() {
     if (a.hash === `#${id}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
   window.scrollTo(0, 0);
+  if (id === 'autour') {
+    redimensionner(); afficherAutour();
+    if (etat.focus) { montrer(etat.focus); etat.focus = null; }
+  }
 }
 
 // ---------- Événements ----------
@@ -221,16 +296,20 @@ function route() {
 function brancher() {
   window.addEventListener('hashchange', route);
 
-  $('#vehicules').addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    r().actif = Number(b.dataset.i); enregistrer(); majCarbu();
-  });
+  $('#autre-carbu').addEventListener('click', () => choisirVehicule((r().actif + 1) % r().vehicules.length));
   $('#rayon').addEventListener('input', (e) => { $('#rayon-val').textContent = `${e.target.value} km`; });
   $('#rayon').addEventListener('change', (e) => { r().rayon = Number(e.target.value); enregistrer(); majCarbu(); });
-  $('#bornes-proches').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) choisirBorne(b.dataset.id); });
+  $('#bornes-proches').addEventListener('click', (e) => {
+    const c = e.target.closest('[data-carte]');
+    if (c) { etat.focus = c.dataset.carte; return; } // le lien mène à #autour
+    const b = e.target.closest('.borne-tete'); if (b) ouvrirBorne(b.dataset.id);
+  });
+  for (const g of document.querySelectorAll('.tri')) g.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (b) { etat.tri = b.dataset.tri; afficherBornesProches(); afficherAutour(); }
+  });
   $('#prix-borne').addEventListener('input', (e) => {
     const p = parseFloat(String(e.target.value).replace(',', '.'));
-    etat.choix = p > 0 ? { prix: p, id: null, source: 'saisi à l’instant' } : null;
+    etat.choix = p > 0 ? { prix: p, source: 'saisi à l’instant' } : null;
     afficherVerdict();
   });
   $('#carte-verdict').addEventListener('click', (e) => {
@@ -241,12 +320,11 @@ function brancher() {
 
   // Autour
   $('#filtre').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { etat.filtre = b.dataset.filtre; afficherAutour(); } });
-  $('#tri').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { etat.tri = b.dataset.tri; afficherAutour(); } });
   $('#liste').addEventListener('click', (e) => {
     const s = e.target.closest('[data-suppr]');
     if (s) { r().mesPrix = r().mesPrix.filter((m) => cleSaisie(m) !== s.dataset.suppr); enregistrer(); toutAfficher(); return; }
     const li = e.target.closest('li[data-id]');
-    if (li) { choisirBorne(li.dataset.id); location.hash = '#verdict'; }
+    if (li) ouvrirBorne(li.dataset.id, true);
   });
   $('#form-saisie').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -254,7 +332,8 @@ function brancher() {
     if (!r().position) { alerteSaisie('Position inconnue : impossible de placer la borne.'); return; }
     const n = nouvelleSaisie({ nom: f.nom.value.trim(), prix, position: r().position });
     r().mesPrix.push(n); enregistrer(); f.reset();
-    etat.choix = { prix, id: null, source: 'saisi à l’instant' };
+    etat.choix = null; $('#prix-borne').value = '';
+    etat.ouverte = cleSaisie(n);
     toutAfficher();
   });
 

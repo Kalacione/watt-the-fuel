@@ -13,7 +13,7 @@ Djé. Tutoiement, réponses brèves, en français. KISS, DRY, YAGNI : le plus pe
 3. Recettes (secret, déploiement, image, backup) : [kalanet docs/recettes](https://github.com/Kalacione/kalanet/blob/main/docs/recettes/README.md).
 4. [docs/decisions/](docs/decisions/README.md) : ce qui est tranché. On ne revient pas sur une décision prise sans en ouvrir une nouvelle.
 5. [docs/briques.md](docs/briques.md) : outils retenus et écartés. Ne propose pas une brique écartée sans fait nouveau.
-6. Selon la tâche : [formules](docs/formules/README.md), [conception serveur](docs/serveur/serveur-v1-v2.md), [sources](docs/sources/).
+6. Selon la tâche : [charte graphique](docs/design.md), [formules](docs/formules/README.md), [conception serveur](docs/serveur/serveur-v1-v2.md), [sources](docs/sources/).
 
 ## L'infra est dans kalanet
 

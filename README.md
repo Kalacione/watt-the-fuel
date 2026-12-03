@@ -1,6 +1,8 @@
+<img src="docs/logo/logo-texte-clair.png" alt="Watt the fuel" width="360">
+
 # Watt the Fuel
 
-Petite web app (PWA « Recharge ou Plein ? ») qui répond à une question : **à cette borne, recharger ma voiture électrique coûte-t-il moins cher que faire le plein d'essence ?**
+Petite web app (PWA « Watt the fuel ! ») qui répond à une question : **à cette borne, recharger ma voiture électrique coûte-t-il moins cher que faire le plein d'essence ?**
 
 Elle compare, aux 100 km, le prix d'une recharge à une borne publique, le prix d'un plein à la station du coin et le prix d'une recharge à la maison. Sans compte ni suivi : les réglages restent dans le navigateur.
 
@@ -133,7 +135,7 @@ Un test échoue si les deux fichiers diffèrent.
 
 ## Et après (V2)
 
-Prévu, pas fait : carte des bornes, prix effectif avec frais de session, mix maison / borne, partage des prix saisis entre utilisateurs (routes `/api/session`, `/api/prix`, `/api/carburant/{dept}`, qui répondent 501 pour l'instant). Conception : [`docs/serveur/serveur-v1-v2.md`](docs/serveur/serveur-v1-v2.md).
+Prévu, pas fait : prix effectif avec frais de session, mix maison / borne, partage des prix saisis entre utilisateurs (routes `/api/session`, `/api/prix`, `/api/carburant/{dept}`, qui répondent 501 pour l'instant). Conception : [`docs/serveur/serveur-v1-v2.md`](docs/serveur/serveur-v1-v2.md).
 
 ## Licence
 

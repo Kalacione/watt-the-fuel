@@ -19,29 +19,24 @@ input[type=range] { accent-color: var(--accent); width: 100%; margin: 0; height:
 [hidden] { display: none !important; }
 
 /* Verdict : bandeau sombre */
-.hero { background: var(--encre); color: #fff; padding: 18px 20px; border-radius: 0 0 28px 28px; display: flex; flex-direction: column; gap: 12px; }
-.hero h1 { font-size: 18px; }
+.hero { background: var(--encre); color: #fff; padding: 14px 20px 12px; border-radius: 0 0 24px 24px; display: flex; flex-direction: column; gap: 8px; }
 .hero .petit { color: var(--gris2); }
 .chip { font-size: 12px; font-weight: 600; color: #BFE3F5; border: 1px solid #3A4A57; padding: 5px 10px; border-radius: 999px; background: none; }
-.segment { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; background: #232B33; padding: 4px; border-radius: 12px; }
-.segment button { height: 40px; border: 0; border-radius: 9px; font-size: 13px; font-weight: 600; background: transparent; color: var(--gris2); }
-.segment button[aria-checked=true] { background: #fff; color: var(--encre); }
 .seuil { display: flex; flex-direction: column; gap: 2px; }
-.gros { font: 600 52px/1.05 var(--titre); letter-spacing: -1.5px; }
-.unite { font-size: 20px; font-weight: 500; letter-spacing: 0; color: var(--gris2); }
+.gros { font: 600 34px/1.05 var(--titre); letter-spacing: -1px; }
+.ligne-seuil { display: flex; align-items: baseline; gap: 8px; font-size: 14px; color: var(--gris2); }
+.rayon input { flex: 1; }
+.rayon label, .rayon strong { flex-shrink: 0; }
+.unite { font-size: 16px; font-weight: 500; letter-spacing: 0; color: var(--gris2); }
 .rayon strong { color: #fff; }
 .alerte { margin: 12px 16px 0; padding: 10px 14px; border-radius: 12px; background: var(--orange-f); color: var(--orange); font-size: 13px; }
 
 .cartes2 { margin: 16px 16px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .cartes2 .carte { display: flex; flex-direction: column; gap: 2px; }
 .etiq { font-size: 12px; color: var(--gris); }
-.val { font: 600 22px var(--titre); }
+.val { font: 600 30px/1.1 var(--titre); letter-spacing: -0.5px; }
+.cartes2 .petit { margin-top: 4px; }
 
-.bornes-proches { display: flex; gap: 8px; margin-bottom: 8px; }
-.bornes-proches button { flex: 1; min-width: 0; min-height: 52px; padding: 8px 12px; border-radius: 14px; border: 1px solid #D5DADD; background: #fff; text-align: left; display: flex; flex-direction: column; gap: 2px; }
-.bornes-proches button[aria-pressed=true] { border: 2px solid var(--accent); }
-.bornes-proches strong { color: var(--encre); }
-.bornes-proches b { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .saisie label, .saisie span { font-size: 12px; color: var(--gris); flex-shrink: 0; }
 .saisie input { flex: 1; min-width: 0; height: 44px; border: 1px solid var(--bord); border-radius: 12px; padding: 0 12px; font-size: 16px; font-weight: 600; background: #fff; }
 
@@ -109,3 +104,43 @@ input[type=range] { accent-color: var(--accent); width: 100%; margin: 0; height:
 .titre-bloc.bloc { margin: 20px 20px 8px; }
 .formulaire .titre-bloc { margin: 0; }
 .formulaire p { margin: 0; }
+
+/* Verdict : liste de bornes dépliable */
+.entete-liste { margin-bottom: 8px; flex-wrap: wrap; }
+.entete-liste .titre-bloc { margin: 0; }
+.liste.bornes { margin: 0; }
+.liste .borne { padding: 0; display: block; }
+.borne-tete { width: 100%; border: 0; background: none; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; cursor: pointer; }
+.borne-tete > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.borne.ouverte { outline: 2px solid var(--accent); }
+.borne .verdict { margin: 0 8px 8px; }
+.borne .deux { margin-top: 6px; }
+a.bouton, a.bouton-sec { text-decoration: none; }
+
+/* Autour : carte */
+.carte-osm { height: 300px; border-radius: 20px; overflow: hidden; z-index: 0; }
+.pin { display: inline-block; padding: 3px 7px; border-radius: 999px; font: 700 12px Inter, system-ui, sans-serif; white-space: nowrap; color: #fff; background: #8A9196; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transform: translate(-50%, -50%); position: absolute; left: 50%; top: 50%; }
+.pin.rentable { background: var(--vert); }
+.pin.marginal { background: var(--orange); }
+.pin.pas_rentable { background: var(--rouge); }
+.pin.station { background: #fff; color: var(--encre); border-color: #8A9196; font-weight: 600; }
+.leaflet-popup-content .lien { margin: 0; height: auto; padding: 4px 0; }
+.cout-ici { font-size: 13px; }
+.cout-ici b { font: 600 22px var(--titre); color: var(--c); }
+.une-ligne { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cout-droite { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; white-space: nowrap; }
+.cout-droite b { font: 600 18px var(--titre); }
+.cout-droite span { font-size: 11px; color: var(--gris); }
+.cout-droite.rentable b { color: var(--vert); } .cout-droite.marginal b { color: var(--orange); } .cout-droite.pas_rentable b { color: var(--rouge); }
+.liste li { padding: 10px 14px; }
+.mini-badge { border: 1px solid var(--bord); background: var(--fond); border-radius: 999px; padding: 4px 8px; min-height: 32px; font-size: 12px; font-weight: 600; color: var(--accent); cursor: pointer; white-space: nowrap; }
+.pastille { width: 92px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.pastille b { font: 700 17px var(--titre); font-variant-numeric: tabular-nums; width: 80px; text-align: center; padding: 4px 0; }
+.pastille span { font-size: 11px; font-weight: 600; white-space: nowrap; }
+.pastille.rentable span { color: var(--vert); } .pastille.marginal span { color: var(--orange); } .pastille.pas_rentable span { color: var(--rouge); }
+.cout-droite b { font-variant-numeric: tabular-nums; }
+.cartes2 .carte > .ligne { min-height: 32px; }
+.hero .titre-app { font-size: 22px; white-space: nowrap; }
+/* La pompe fait office de « ! » : même hauteur que les capitales, posée sur la ligne de base. */
+/* « ! » de la pompe = hauteur des capitales, son point posé sur la ligne de base */
+.logo { height: 1em; width: auto; vertical-align: -0.16em; margin-left: 0.22em; }
