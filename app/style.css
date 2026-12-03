@@ -129,3 +129,9 @@ a.bouton, a.bouton-sec { text-decoration: none; }
 .prix-carbu { font-size: 12px; font-weight: 500; opacity: .85; }
 .cout-ici { font-size: 13px; }
 .cout-ici b { font: 600 22px var(--titre); color: var(--c); }
+.une-ligne { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cout-droite { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; white-space: nowrap; }
+.cout-droite b { font: 600 18px var(--titre); }
+.cout-droite span { font-size: 11px; color: var(--gris); }
+.cout-droite.rentable b { color: var(--vert); } .cout-droite.marginal b { color: var(--orange); } .cout-droite.pas_rentable b { color: var(--rouge); }
+.liste li { padding: 10px 14px; }

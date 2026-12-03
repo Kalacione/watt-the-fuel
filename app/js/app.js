@@ -199,36 +199,46 @@ function majTri() {
 
 // ---------- Écran Autour ----------
 
+/** Coût aux 100 km en gros, à droite d'une ligne de la liste Autour. */
+const coutDroite = (c100, code) => (c100 == null ? '<span class="badge">prix ?</span>'
+  : `<span class="cout-droite ${code}"><b>${fr(c100)} €</b><span>/100 km</span></span>`);
+
+/** Heure seule si c'est aujourd'hui, sinon la date. */
+const majCourte = (iso) => (new Date(iso).toDateString() === new Date().toDateString() ? heure(iso) : dateCourte(iso));
+
 function afficherAutour() {
   for (const b of document.querySelectorAll('#filtre button')) b.setAttribute('aria-checked', b.dataset.filtre === etat.filtre);
   majTri();
   const ul = $('#liste');
   if (!r().position) { ul.innerHTML = '<li class="vide">Position inconnue : active la géolocalisation ou saisis ton code postal dans Réglages.</li>'; return; }
 
-  const { pm, nomCarbu } = contexte();
+  const { v, nomCarbu } = contexte();
+  const s100 = r().saison === 'auto' ? saisonDuJour() : r().saison;
   const items = [], pinsBornes = [], pinsStations = [];
   if (etat.filtre !== 'essence') {
     for (const b of bornesAutour(etat.tri)) {
       const code = verdictBorne(b.prix)?.code || '';
       pinsBornes.push({ ...b, code, label: b.prix > 0 ? fr(b.prix) : '?', html:
-        `<b>${esc(b.nom)}</b><br>${b.prix > 0 ? `${fr(b.prix)} €/kWh${code ? ` · ${LIBELLE[code]}` : ''}` : 'prix inconnu'}<br>
+        `<b>${esc(b.nom)}</b><br>${b.prix > 0 ? `${fr(r().ce[s100] * b.prix)} € les 100 km (${fr(b.prix)} €/kWh)${code ? ` · ${LIBELLE[code]}` : ''}` : 'prix inconnu'}<br>
         ${b.prix > 0 ? `<button type="button" class="lien" data-voir="${esc(b.id)}">Voir le verdict</button>` : ''}
         <a href="${lienItineraire(b)}" target="_blank" rel="noopener">Y aller</a>` });
-      const vieux = aReverifier(b.date);
-      items.push({ d: b.distance, p: b.prix ?? Infinity, html:
+      const vieux = aReverifier(b.date), c100 = b.prix > 0 ? r().ce[s100] * b.prix : null;
+      items.push({ d: b.distance, p: c100 ?? Infinity, html:
         `<li data-id="${esc(b.id)}" class="${vieux ? 'vieux' : ''}"><div><span class="nom">${esc(b.nom)}</span>
-          <span class="petit">${fr(b.distance, 1)} km · ${b.origine === 'officiel' ? 'officiel, tarif' : 'saisi par toi'} du ${dateCourte(b.date)}${vieux ? ' · à revérifier' : ''}${b.frais_en_plus ? ' · + frais' : ''}${b.prix_kwh_min < b.prix_kwh ? ` · dès ${fr(b.prix_kwh_min)} € en heures creuses` : ''}${b.puissance_kw ? ` · ${b.puissance_kw} kW` : ''}</span></div>
-          <span class="ligne">${b.prix > 0 ? `<span class="badge ${code}">${fr(b.prix)} · ×${fr(b.prix / pm.prix)}</span>` : '<span class="badge">prix ?</span>'}
+          <span class="petit une-ligne">Borne · ${fr(b.distance, 1)} km · ${b.prix > 0 ? `${fr(b.prix)} €/kWh` : 'prix inconnu'}${b.origine === 'saisi' ? ' · saisi' : ''}${b.frais_en_plus ? ' · + frais' : ''}${vieux ? ' · à revérifier' : ''}</span></div>
+          <span class="ligne">${coutDroite(c100, code)}
           ${b.origine === 'saisi' ? `<button type="button" class="suppr" data-suppr="${esc(b.id)}" aria-label="Supprimer ce prix">✕</button>` : ''}</span></li>` });
     }
   }
   if (etat.filtre !== 'bornes' && etat.carbu?.stations) {
     for (const st of etat.carbu.stations) {
       pinsStations.push({ ...st, label: fr(st.prix, 3), html:
-        `<b>${esc(st.nom)}</b><br>${esc(nomCarbu)} ${fr(st.prix, 3)} €/L<br><a href="${lienItineraire(st)}" target="_blank" rel="noopener">Y aller</a>` });
-      items.push({ d: st.distance, p: st.prix + 1000, html: // +1000 : stations après les bornes en tri par prix
-        `<li><div><span class="nom">${esc(st.nom)}</span><span class="petit">${fr(st.distance, 1)} km · prix officiel · màj ${dateCourte(st.maj)} ${heure(st.maj)}</span></div>
-          <span class="badge">${esc(nomCarbu)} ${fr(st.prix, 3)}</span></li>` });
+        `<b>${esc(st.nom)}</b><br>${fr(v.ct * st.prix)} € les 100 km (${esc(nomCarbu)} ${fr(st.prix, 3)} €/L)<br><a href="${lienItineraire(st)}" target="_blank" rel="noopener">Y aller</a>` });
+      const c100 = v.ct * st.prix;
+      items.push({ d: st.distance, p: c100, html:
+        `<li><div><span class="nom">${esc(st.nom)}</span>
+          <span class="petit une-ligne">${esc(nomCarbu)} · ${fr(st.distance, 1)} km · ${fr(st.prix, 3)} €/L · màj ${majCourte(st.maj)}</span></div>
+          ${coutDroite(c100, 'station')}</li>` });
     }
   }
   items.sort((a, b) => (etat.tri === 'prix' ? a.p - b.p : a.d - b.d));
