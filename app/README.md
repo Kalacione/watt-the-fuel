@@ -11,6 +11,7 @@ PWA statique, sans framework ni build. Ouvrir `index.html` via un serveur HTTP (
 |---|---|
 | `js/calcul.js` | Formules et verdict (copie du module `docs/formules/`) |
 | `js/verdict.js` | Résultat de `comparer()` → textes, seuil « vert », jauge ×N maison |
+| `js/carte.js` | Carte Leaflet de l'écran Autour (tuiles OSM), lien d'itinéraire |
 | `js/carburants.js` | Flux v2 en direct (CORS), prix < 7 jours, médiane, cache localStorage 1 h, repli hors ligne |
 | `js/bornes.js` | Lit `data/bornes.json` (format figé dans `docs/serveur/serveur-v1-v2.md`), fusion avec les prix saisis (le plus récent gagne), tri distance/prix |
 | `js/geo.js` | GPS, repli code postal (geo.api.gouv.fr), distance |
@@ -26,4 +27,7 @@ PWA statique, sans framework ni build. Ouvrir `index.html` via un serveur HTTP (
 Servi tel quel par un serveur web statique (voir « Mise en ligne » du README racine). `robots.txt` + `<meta name="robots" content="noindex">` déjà en place. Penser à incrémenter `CACHE` dans `sw.js` à chaque mise en ligne.
 
 ## Hors V1 (prévu V2)
-Carte Leaflet (l'écran « Autour » est une liste), prix effectif avec frais de session, mix maison/borne (F7), « Mon offre » via Open DPE.
+
+`vendor/leaflet/` : Leaflet 1.9.4 tel quel (licence BSD-2), servi avec l'app, sans CDN.
+
+Prix effectif avec frais de session, mix maison/borne (F7), « Mon offre » via Open DPE.

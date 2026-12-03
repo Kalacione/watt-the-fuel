@@ -1,8 +1,9 @@
 // sw.js — hors ligne : réseau d'abord, cache en secours. Les API externes ne passent pas ici
 // (leurs réponses sont gardées en localStorage par carburants.js).
-const CACHE = 'rop-v2';
+const CACHE = 'rop-v3';
 const COQUILLE = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icon.svg',
-  'js/app.js', 'js/calcul.js', 'js/reglages.js', 'js/geo.js', 'js/carburants.js', 'js/bornes.js', 'js/verdict.js',
+  'js/app.js', 'js/calcul.js', 'js/reglages.js', 'js/geo.js', 'js/carburants.js', 'js/bornes.js', 'js/verdict.js', 'js/carte.js',
+  'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css',
   'data/tarifs-domicile.json', 'data/bornes.json'];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(COQUILLE)).then(() => self.skipWaiting())));

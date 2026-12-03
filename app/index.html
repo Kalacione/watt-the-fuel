@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#12171C">
-<title>Recharge ou Plein ?</title>
+<title>Watt the fuel !</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="style.css">
+<script src="vendor/leaflet/leaflet.js" defer></script>
 <script type="module" src="js/app.js"></script>
 </head>
 <body>
@@ -19,7 +21,7 @@
 <main id="verdict" class="vue">
   <section class="hero" aria-label="Seuil du jour">
     <div class="ligne">
-      <h1>Recharge ou Plein ?</h1>
+      <h1>Watt the fuel&nbsp;!</h1>
       <span id="saison-chip" class="chip"></span>
     </div>
     <div id="vehicules" role="radiogroup" aria-label="Voiture thermique de référence" class="segment"></div>
@@ -36,25 +38,35 @@
 
   <p id="alerte" class="alerte" hidden></p>
 
-  <section class="cartes2">
-    <div class="carte"><span id="carbu-nom" class="etiq">Carburant</span><span id="cout-carbu" class="val">–</span><span class="etiq">les 100 km</span></div>
-    <div class="carte"><span class="etiq">Maison</span><span id="cout-maison" class="val">–</span><span class="etiq">les 100 km</span></div>
+  <section class="bloc">
+    <div class="ligne entete-liste">
+      <h2 class="titre-bloc">Bornes proches <span id="nb-bornes" class="petit"></span></h2>
+      <div class="pilules tri" role="radiogroup" aria-label="Trier les bornes">
+        <button type="button" role="radio" data-tri="distance">Distance ↑</button>
+        <button type="button" role="radio" data-tri="prix">Prix ↑</button>
+      </div>
+    </div>
+    <ul id="bornes-proches" class="liste bornes"></ul>
   </section>
 
   <section class="bloc">
-    <h2 class="titre-bloc">Bornes proches</h2>
-    <div id="bornes-proches" class="bornes-proches"></div>
     <div class="ligne saisie">
-      <label for="prix-borne">Autre prix</label>
+      <label for="prix-borne">Borne absente ? Son prix</label>
       <input id="prix-borne" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,65">
       <span>€/kWh</span>
     </div>
   </section>
 
+
   <section id="carte-verdict" class="verdict" aria-live="polite" hidden></section>
+
+  <section class="cartes2" aria-label="Coût aux 100 km">
+    <div class="carte"><span id="carbu-nom" class="etiq">Carburant</span><span id="cout-carbu" class="val">–</span><span class="etiq">les 100 km</span><span id="info-carbu" class="petit"></span></div>
+    <div class="carte"><span class="etiq">Maison</span><span id="cout-maison" class="val">–</span><span class="etiq">les 100 km</span><span id="info-maison" class="petit"></span></div>
+  </section>
 </main>
 
-<!-- 2. Autour de toi (liste ; la carte viendra en V2) -->
+<!-- 2. Autour de toi : carte + liste -->
 <section id="autour" class="vue" hidden>
   <header class="entete"><h1>Autour de toi</h1>
     <div id="filtre" class="pilules" role="radiogroup" aria-label="Afficher">
@@ -63,7 +75,8 @@
       <button type="button" role="radio" data-filtre="essence">Essence</button>
     </div>
   </header>
-  <div class="pilules bloc" id="tri" role="radiogroup" aria-label="Trier la liste">
+  <div id="carte" class="carte-osm bloc" role="region" aria-label="Carte des bornes et stations"></div>
+  <div class="pilules bloc tri" id="tri" role="radiogroup" aria-label="Trier la liste">
     <span class="petit">Trier par</span>
     <button type="button" role="radio" data-tri="distance">Distance ↑</button>
     <button type="button" role="radio" data-tri="prix">Prix ↑</button>

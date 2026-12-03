@@ -11,3 +11,6 @@ Chaque outil retenu, écarté ou à l'étude prend une ligne. Les briques d'infr
 | Caddy dans le compose du projet | HTTPS, statique, proxy | Écartée (2026-12-03) | Un reverse proxy existe déjà côté serveur ([0001](decisions/0001-hebergement.md)) |
 | `watt.sh` qui déploie (`git pull` + `compose up` sur le serveur) | Mettre en ligne | Écartée (2026-12-03) | Laissait un clone et un accès GitHub sur un serveur public. Déploiement fait hors de ce dépôt |
 | Cloudflare Pages / Worker + D1 | Héberger V1 / V2 | Plan B | Écartés le 03/12/2026 pour tout garder chez soi, en Docker |
+| Leaflet 1.9.4, copié dans `app/vendor/` | Carte de l'écran Autour | Retenue (2026-12-03) | Léger, libre, sans build ni CDN |
+| Tuiles tile.openstreetmap.org | Fond de carte | Retenue (2026-12-03), à revoir | Gratuit et OK pour un usage perso (attribution, pas de cache hors ligne). Si l'app devient publique et fréquentée : autre fournisseur |
+| Lien Google Maps (`maps/dir/?api=1`) | Bouton « Y aller » | Retenue (2026-12-03) | Ouvre l'app GPS du téléphone, Android comme iPhone, sans clé |

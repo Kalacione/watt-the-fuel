@@ -133,7 +133,7 @@ Un test échoue si les deux fichiers diffèrent.
 
 ## Et après (V2)
 
-Prévu, pas fait : carte des bornes, prix effectif avec frais de session, mix maison / borne, partage des prix saisis entre utilisateurs (routes `/api/session`, `/api/prix`, `/api/carburant/{dept}`, qui répondent 501 pour l'instant). Conception : [`docs/serveur/serveur-v1-v2.md`](docs/serveur/serveur-v1-v2.md).
+Prévu, pas fait : prix effectif avec frais de session, mix maison / borne, partage des prix saisis entre utilisateurs (routes `/api/session`, `/api/prix`, `/api/carburant/{dept}`, qui répondent 501 pour l'instant). Conception : [`docs/serveur/serveur-v1-v2.md`](docs/serveur/serveur-v1-v2.md).
 
 ## Licence
 

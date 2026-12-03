@@ -38,7 +38,6 @@ export function vueVerdict({ ce, ct, pt, prixBorne, prixMaison, saison, gainMin,
   vue.verdict = {
     code: r.verdict, ...textes[r.verdict], gain: r.gain,
     coutBorne: r.cout100.borne,
-    cout30: 30 * prixBorne, cout30Maison: prixMaison ? 30 * prixMaison : null,
     jauge: prixMaison ? {
       mult: r.ratioMaison, multVert: mV, multEq: mEq,
       wVert: pos(mV), wOrange: pos(mEq) - pos(mV), curseur: pos(r.ratioMaison),
