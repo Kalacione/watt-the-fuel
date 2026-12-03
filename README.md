@@ -1,19 +1,134 @@
 # Watt the Fuel
 
-Comparateur coût **plein d'essence vs recharge électrique** (PWA « Recharge ou Plein ? »).
+Petite web app (PWA « Recharge ou Plein ? ») qui répond à une question : **à cette borne, recharger ma voiture électrique coûte-t-il moins cher que faire le plein d'essence ?**
+
+Elle compare, aux 100 km, le prix d'une recharge à une borne publique, le prix d'un plein à la station du coin et le prix d'une recharge à la maison. Projet perso, en V1 : pas de compte, pas de suivi, tes réglages restent sur ton téléphone.
+
+<p>
+  <img src="docs/captures/verdict.png" alt="Écran Verdict" width="250">
+  <img src="docs/captures/autour.png" alt="Écran Autour" width="250">
+  <img src="docs/captures/reglages.png" alt="Écran Réglages" width="250">
+</p>
+
+_Captures faites en local avec des données d'exemple (bornes et stations fictives). Pour les refaire : `node docs/captures/capturer.cjs app docs/captures`._
+
+## Ce que fait l'app
+
+- **Verdict** : vert, orange ou rouge pour une borne donnée, avec le gain par rapport à l'essence.
+- **Autour** : liste des bornes proches (GPS ou code postal), triées par distance ou par prix.
+- **Réglages** : conso du VE et de la voiture thermique (été / hiver), carburant, tarif maison. Export / import en JSON.
+- Fonctionne hors ligne avec les dernières données connues.
+
+## Comment ça calcule
+
+Tout est dans un module pur, sans dépendance : [`docs/formules/calcul.js`](docs/formules/calcul.js) (détails et exemples : [`docs/formules/README.md`](docs/formules/README.md)).
+
+| Notation | Sens |
+|---|---|
+| `ce` | conso du VE (kWh/100 km), valeur été et hiver |
+| `ct` | conso thermique (L/100 km), valeur été et hiver |
+| `pt` | prix du litre (€/L) |
+| `pe` | prix du kWh (€/kWh), à la borne ou à la maison |
+
+- Coût aux 100 km : `ce × pe` pour l'électrique, `ct × pt` pour l'essence.
+- Prix du kWh d'équilibre : `ct × pt / ce`. En dessous, la borne est moins chère que l'essence.
+- Gain = part économisée par rapport à l'essence.
+  - **vert** (`rentable`) : gain ≥ 20 % (seuil réglable) ;
+  - **orange** (`marginal`) : moins cher que l'essence, mais gain < 20 % ;
+  - **rouge** (`pas_rentable`) : plus cher que l'essence.
+- **Étalon maison** : `prix borne / prix maison`, affiché en « ×N le prix maison ».
+- **Saison** : hiver de novembre à mars (selon le mois du téléphone, forçable à la main). La conso VE monte en hiver.
+
+Exemple : 7 L/100 km à 2 €/L, VE à 0,65 €/kWh l'été → 30 % de gain, vert, ×3,25 le tarif Bleu Base.
+
+Limites connues : les frais de session ou à la minute ne sont pas encore intégrés au prix de la borne (signalés par `frais_en_plus`), et les pertes de recharge sont à 0 par défaut.
+
+## Sources de données
+
+| Donnée | Source | Fraîcheur | Licence |
+|---|---|---|---|
+| Prix des carburants | Flux instantané v2 (DGCCRF), API data.economie.gouv.fr, appelée en direct par le navigateur | 10 min ; prix ignorés au-delà de 7 jours ; médiane des stations proches | Licence Ouverte / Etalab 2.0 |
+| Prix et position des bornes | QualiCharge, jeux `qualicharge-irve-tarifs` et `qualicharge-irve-statique` (data.gouv.fr), transformés chaque nuit par l'api en `bornes.json` | 1 fois par nuit | Licence Ouverte / Etalab 2.0 |
+| Tarif maison | Tarif Bleu résidentiel 6 kVA TTC (CRE), saisi à la main dans [`app/data/tarifs-domicile.json`](app/data/tarifs-domicile.json) | à mettre à jour en février et en août (prochain : 01/02/2027) | « © CRE », licence à confirmer |
+| Code postal → position | geo.api.gouv.fr | à la demande | Licence Ouverte / Etalab 2.0 |
+
+La mention des sources est affichée dans l'app (obligatoire avec Etalab 2.0).
+
+À savoir sur les bornes : QualiCharge ne couvre que les opérateurs qui publient leurs tarifs. La plupart les publient HT : l'api les convertit en TTC (TVA 20 % par défaut). Format du fichier : [`docs/serveur/serveur-v1-v2.md`](docs/serveur/serveur-v1-v2.md#format-bornesjson-v1-figé-le-03122026).
+
+## Organisation du dépôt
 
 | Dossier | Contenu |
 |---|---|
-| [`app/`](app/) | PWA statique (HTML/JS, sans build). Tests : `cd app && npm test` |
-| [`backend/`](backend/) | Caddy + api Rust (axum, SQLite) en Docker : génère `bornes.json` chaque nuit. Tests : `cd backend/api && cargo test` |
-| [`docs/`](docs/) | Formules de calcul (source unique de `calcul.js`), conception serveur V1/V2, sources de données, recherches, notes tarifs |
+| [`app/`](app/) | PWA statique, HTML/JS sans framework ni build |
+| [`backend/`](backend/) | Caddy (HTTPS, fichiers statiques) + api Rust (axum, SQLite) en Docker. Génère `bornes.json` chaque nuit |
+| [`docs/`](docs/) | Formules (source de `calcul.js`), conception serveur V1/V2, sources de données, notes |
+| [`watt.sh`](watt.sh) | Menu pour tester, servir en local, déployer et mettre à jour |
 
-## Quel script lancer
+## Getting started
 
-`./watt.sh` : menu numéroté qui affiche l'état (Node, Cargo, Docker, `.env`, conteneurs, santé de l'api) puis propose :
-tests, PWA en local (http://localhost:8080), déploiement Docker, mise à jour (`git pull` + reconstruction),
-régénération de `bornes.json` avec rapport de couverture, journaux, arrêt. Au 1er déploiement il crée `backend/.env` (domaine demandé, PWA = `app/`).
+Prérequis : `git`, `bash`. Ensuite selon ce que tu fais :
 
-Détails : voir [`app/README.md`](app/README.md) et [`backend/README.md`](backend/README.md).
+- tester et servir en local : Node ≥ 18 et `python3` ;
+- déployer : Docker avec le plugin `compose`, un domaine qui pointe vers le serveur (DNS A/AAAA), ports 80 et 443 ouverts ;
+- tests Rust (optionnel) : `cargo`.
 
-`app/js/calcul.js` est une copie de `docs/formules/calcul.js` : modifier la source puis `cd app && npm run sync`.
+```sh
+git clone https://github.com/Kalacione/watt-the-fuel.git
+cd watt-the-fuel
+./watt.sh
+```
+
+Le script affiche l'état (outils présents, `.env`, conteneurs, santé de l'api) puis un menu numéroté.
+
+### En local
+
+1. Option **1** : lance les tests (app, formules, api Rust si `cargo` est là).
+2. Option **2** : sert la PWA sur http://localhost:8080.
+
+En local, `app/data/bornes.json` est un **exemple fictif** : les vraies bornes n'arrivent qu'avec le back. Les prix carburant, eux, sont réels (appel direct à l'API). Le GPS marche sur `localhost` ; ailleurs, il faut HTTPS.
+
+Sans le script :
+
+```sh
+cd app && npm test && npm run serve
+```
+
+### Sur un serveur (Docker)
+
+1. Option **4** : au premier lancement, le script crée `backend/.env` (il demande le domaine), puis lance `docker compose up -d --build`. Caddy obtient le certificat HTTPS tout seul.
+2. La première génération de `bornes.json` démarre avec l'api (~1 min). Option **7** pour suivre les journaux, option **6** pour la relancer à la main avec un rapport de couverture.
+3. Vérifier : `https://<ton-domaine>/api/sante`.
+
+Ensuite :
+
+- **Mettre à jour** : option **5** (`git pull` + reconstruction des conteneurs). Si la PWA a changé, incrémente `CACHE` dans [`app/sw.js`](app/sw.js) avant de déployer, sinon les téléphones gardent l'ancienne version.
+- **Arrêter** : option **8**. Les données restent dans les volumes Docker.
+
+Réglages du back (`backend/.env`) : `DOMAINE`, `DOSSIER_PWA`, `HEURE_UTC` (heure de la génération nocturne). Détails : [`backend/README.md`](backend/README.md).
+
+## Modifier les formules
+
+`app/js/calcul.js` est une copie de `docs/formules/calcul.js`. Modifier la source, puis :
+
+```sh
+cd app && npm run sync && npm test
+```
+
+Un test échoue si les deux fichiers diffèrent.
+
+## Vie privée
+
+- Pas de compte, pas de cookie, pas de mesure d'audience.
+- Réglages et prix saisis : `localStorage` du téléphone, jamais envoyés.
+- Position : sert seulement à trier les bornes et à interroger l'API carburant.
+- Journaux Caddy : IP tronquées (/24 en IPv4, /48 en IPv6), gardés 24 h.
+- Le site n'est pas indexé (`robots.txt` + `noindex`).
+
+## Et après (V2)
+
+Prévu, pas fait : carte des bornes, prix effectif avec frais de session, mix maison / borne, partage des prix saisis entre utilisateurs (routes `/api/session`, `/api/prix`, `/api/carburant/{dept}`, qui répondent 501 pour l'instant). Conception : [`docs/serveur/serveur-v1-v2.md`](docs/serveur/serveur-v1-v2.md).
+
+## Licence
+
+Code sous [WTFPL v2](LICENSE) : fais-en ce que tu veux. Les données réutilisées gardent leur propre licence (voir plus haut), dont la mention des sources exigée par l'Etalab 2.0.
