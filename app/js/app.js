@@ -172,7 +172,7 @@ function afficherBornesProches() {
       <button type="button" class="borne-tete" data-id="${esc(b.id)}" aria-expanded="${ouverte}">
         <div><span class="nom">${esc(b.nom)}</span>
           <span class="petit">${fr(b.distance, 1)} km · ${b.origine === 'officiel' ? 'officiel' : 'saisi'}${b.frais_en_plus ? ' · + frais' : ''}${aReverifier(b.date) ? ' · à revérifier' : ''}</span></div>
-        <span class="badge ${vd?.code || ''}">${fr(b.prix)} €${vd ? ` · ${LIBELLE[vd.code]}` : ''}</span>
+        <span class="badge pastille ${vd?.code || ''}"><b>${fr(b.prix)} €</b><span>${vd ? LIBELLE[vd.code] : ''}</span></span>
       </button>
       ${ouverte && vd ? `<div class="verdict ${vd.code}">${htmlVerdict(vd, sourceBorne(b))}
         <div class="deux"><a class="bouton-sec" href="#autour" data-carte="${esc(b.id)}">Voir sur la carte</a>
