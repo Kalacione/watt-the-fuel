@@ -196,7 +196,14 @@ function afficherReglages() {
     </div>`).join('');
 }
 
-function toutAfficher() { afficherVerdict(); afficherAutour(); afficherReglages(); }
+function afficherSources() {
+  const c = etat.carbu, b = etat.officielles.genere_le, t = etat.tarifs.date_effet;
+  $('#src-carbu').textContent = c?.lu_le ? `lu le ${dateCourte(c.lu_le)} à ${heure(c.lu_le)}` : 'en direct';
+  $('#src-bornes').textContent = b ? `${dateCourte(b)}/${b.slice(0, 4)}` : 'fichier indisponible';
+  $('#src-cre').textContent = t ? `${dateCourte(t)}/${t.slice(0, 4)}` : '?';
+}
+
+function toutAfficher() { afficherVerdict(); afficherAutour(); afficherReglages(); afficherSources(); }
 
 // ---------- Navigation ----------
 

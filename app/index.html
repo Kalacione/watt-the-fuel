@@ -119,8 +119,39 @@
     <label class="bouton-sec">Importer<input type="file" id="importer" accept="application/json,.json" hidden></label>
   </div>
 
-  <p class="sources">Prix carburants : flux instantané v2 (DGCCRF, data.economie.gouv.fr). Prix des bornes : QualiCharge (data.gouv.fr). Données sous Licence Ouverte Etalab 2.0. Tarifs Bleu : CRE. Tes réglages et tes prix restent sur ce téléphone.</p>
+  <p class="sources">Tes réglages et tes prix restent sur ce téléphone.</p>
 </section>
+
+<!-- 4. Sources (lien en pied de page) -->
+<section id="sources" class="vue" hidden>
+  <header class="entete"><h1>Sources et licences</h1></header>
+  <p class="sources">Cette appli existe grâce aux données ouvertes publiées par ces producteurs. Merci à eux.</p>
+  <ul class="liste sources-liste">
+    <li><div>
+      <span class="nom">Prix des carburants</span>
+      <span class="petit">Ministère de l'Économie (DGCCRF) · <a href="https://www.data.gouv.fr/datasets/prix-des-carburants-en-france-flux-instantane-v2-amelioree" target="_blank" rel="noopener">Prix des carburants en France, flux instantané v2</a></span>
+      <span class="petit">Mise à jour : <span id="src-carbu">en direct</span> · <a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/" target="_blank" rel="noopener">Licence Ouverte 2.0</a></span>
+    </div></li>
+    <li><div>
+      <span class="nom">Prix des bornes de recharge</span>
+      <span class="petit">QualiCharge (DGEC) · <a href="https://www.data.gouv.fr/datasets/infrastructures-de-recharge-pour-vehicules-electriques-donnees-ouvertes" target="_blank" rel="noopener">Infrastructures de recharge pour véhicules électriques</a></span>
+      <span class="petit">Mise à jour : <span id="src-bornes">?</span> · <a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/" target="_blank" rel="noopener">Licence Ouverte 2.0</a></span>
+    </div></li>
+    <li><div>
+      <span class="nom">Tarifs Bleu (électricité à la maison)</span>
+      <span class="petit">Commission de régulation de l'énergie · <a href="https://www.cre.fr/documents/open-data/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels.html" target="_blank" rel="noopener">Historique des tarifs réglementés résidentiels</a></span>
+      <span class="petit">En vigueur depuis le <span id="src-cre">?</span> · open data CRE</span>
+    </div></li>
+    <li><div>
+      <span class="nom">Communes (recherche par code postal)</span>
+      <span class="petit">DINUM · <a href="https://geo.api.gouv.fr/decoupage-administratif" target="_blank" rel="noopener">API Découpage administratif</a></span>
+      <span class="petit">Mise à jour : en direct · <a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/" target="_blank" rel="noopener">Licence Ouverte 2.0</a></span>
+    </div></li>
+  </ul>
+  <p class="sources">Données retraitées par l'appli : médiane des prix des stations proches, tarifs des bornes convertis en €/kWh TTC, calcul du coût aux 100 km.</p>
+</section>
+
+<footer class="pied"><a href="#sources">Sources et licences</a></footer>
 
 <nav class="nav" aria-label="Navigation">
   <a href="#verdict">Verdict</a>
