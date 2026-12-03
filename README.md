@@ -2,15 +2,13 @@
 
 Petite web app (PWA « Recharge ou Plein ? ») qui répond à une question : **à cette borne, recharger ma voiture électrique coûte-t-il moins cher que faire le plein d'essence ?**
 
-Elle compare, aux 100 km, le prix d'une recharge à une borne publique, le prix d'un plein à la station du coin et le prix d'une recharge à la maison. Projet perso, en V1 : pas de compte, pas de suivi, tes réglages restent sur ton téléphone.
+Elle compare, aux 100 km, le prix d'une recharge à une borne publique, le prix d'un plein à la station du coin et le prix d'une recharge à la maison. Sans compte ni suivi : les réglages restent dans le navigateur.
 
 <p>
   <img src="docs/captures/verdict.png" alt="Écran Verdict" width="250">
   <img src="docs/captures/autour.png" alt="Écran Autour" width="250">
   <img src="docs/captures/reglages.png" alt="Écran Réglages" width="250">
 </p>
-
-_Captures faites en local avec des données d'exemple (bornes et stations fictives). Pour les refaire : `node docs/captures/capturer.cjs app docs/captures`._
 
 ## Ce que fait l'app
 
@@ -39,7 +37,15 @@ Tout est dans un module pur, sans dépendance : [`docs/formules/calcul.js`](docs
 - **Étalon maison** : `prix borne / prix maison`, affiché en « ×N le prix maison ».
 - **Saison** : hiver de novembre à mars (selon le mois du téléphone, forçable à la main). La conso VE monte en hiver.
 
-Exemple : 7 L/100 km à 2 €/L, VE à 0,65 €/kWh l'été → 30 % de gain, vert, ×3,25 le tarif Bleu Base.
+Exemple (été) : `ct = 7`, `pt = 2,00`, `ce = 15`, `pe = 0,65`, tarif Bleu Base `0,2001` :
+
+```
+essence      = 7 × 2,00              = 14,00 €/100 km
+borne        = 15 × 0,65             =  9,75 €/100 km
+seuil        = 7 × 2,00 / 15         =  0,933 €/kWh
+gain         = 1 − 9,75 / 14,00      =  30 %   → vert
+étalon       = 0,65 / 0,2001         = ×3,25
+```
 
 Limites connues : les frais de session ou à la minute ne sont pas encore intégrés au prix de la borne (signalés par `frais_en_plus`), et les pertes de recharge sont à 0 par défaut.
 
@@ -47,12 +53,10 @@ Limites connues : les frais de session ou à la minute ne sont pas encore intég
 
 | Donnée | Source | Fraîcheur | Licence |
 |---|---|---|---|
-| Prix des carburants | Flux instantané v2 (DGCCRF), API data.economie.gouv.fr, appelée en direct par le navigateur | 10 min ; prix ignorés au-delà de 7 jours ; médiane des stations proches | Licence Ouverte / Etalab 2.0 |
-| Prix et position des bornes | QualiCharge, jeux `qualicharge-irve-tarifs` et `qualicharge-irve-statique` (data.gouv.fr), transformés chaque nuit par l'api en `bornes.json` | 1 fois par nuit | Licence Ouverte / Etalab 2.0 |
-| Tarif maison | Tarif Bleu résidentiel 6 kVA TTC (CRE), saisi à la main dans [`app/data/tarifs-domicile.json`](app/data/tarifs-domicile.json) | à mettre à jour en février et en août (prochain : 01/02/2027) | « © CRE », licence à confirmer |
-| Code postal → position | geo.api.gouv.fr | à la demande | Licence Ouverte / Etalab 2.0 |
-
-La mention des sources est affichée dans l'app (obligatoire avec Etalab 2.0).
+| Prix des carburants | [Flux instantané v2](https://www.data.gouv.fr/datasets/prix-des-carburants-en-france-flux-instantane-v2-amelioree) (DGCCRF), API data.economie.gouv.fr, appelée en direct par le navigateur | 10 min ; prix ignorés au-delà de 7 jours ; médiane des stations proches | [Licence Ouverte / Etalab 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) |
+| Prix et position des bornes | [QualiCharge](https://www.data.gouv.fr/datasets/infrastructures-de-recharge-pour-vehicules-electriques-donnees-ouvertes), jeux `qualicharge-irve-tarifs` et `qualicharge-irve-statique` (data.gouv.fr), transformés chaque nuit par l'api en `bornes.json` | 1 fois par nuit | [Licence Ouverte / Etalab 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) |
+| Tarif maison | Tarif Bleu résidentiel 6 kVA TTC ([CRE](https://www.cre.fr/documents/open-data/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels.html)), saisi à la main dans [`app/data/tarifs-domicile.json`](app/data/tarifs-domicile.json) | à mettre à jour en février et en août (prochain : 01/02/2027) | « © CRE », licence à confirmer |
+| Code postal → position | [geo.api.gouv.fr](https://geo.api.gouv.fr/) | à la demande | [Licence Ouverte / Etalab 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) |
 
 À savoir sur les bornes : QualiCharge ne couvre que les opérateurs qui publient leurs tarifs. La plupart les publient HT : l'api les convertit en TTC (TVA 20 % par défaut). Format du fichier : [`docs/serveur/serveur-v1-v2.md`](docs/serveur/serveur-v1-v2.md#format-bornesjson-v1-figé-le-03122026).
 
@@ -131,4 +135,4 @@ Prévu, pas fait : carte des bornes, prix effectif avec frais de session, mix ma
 
 ## Licence
 
-Code sous [WTFPL v2](LICENSE) : fais-en ce que tu veux. Les données réutilisées gardent leur propre licence (voir plus haut), dont la mention des sources exigée par l'Etalab 2.0.
+Code sous [WTFPL v2](LICENSE) : fais-en ce que tu veux. Les données gardent leur propre licence (voir [Sources de données](#sources-de-données)).
