@@ -37,7 +37,15 @@ Tout est dans un module pur, sans dépendance : [`docs/formules/calcul.js`](docs
 - **Étalon maison** : `prix borne / prix maison`, affiché en « ×N le prix maison ».
 - **Saison** : hiver de novembre à mars (selon le mois du téléphone, forçable à la main). La conso VE monte en hiver.
 
-Exemple : 7 L/100 km à 2 €/L, VE à 0,65 €/kWh l'été → 30 % de gain, vert, ×3,25 le tarif Bleu Base.
+Exemple (été) : `ct = 7`, `pt = 2,00`, `ce = 15`, `pe = 0,65`, tarif Bleu Base `0,2001` :
+
+```
+essence      = 7 × 2,00              = 14,00 €/100 km
+borne        = 15 × 0,65             =  9,75 €/100 km
+seuil        = 7 × 2,00 / 15         =  0,933 €/kWh
+gain         = 1 − 9,75 / 14,00      =  30 %   → vert
+étalon       = 0,65 / 0,2001         = ×3,25
+```
 
 Limites connues : les frais de session ou à la minute ne sont pas encore intégrés au prix de la borne (signalés par `frais_en_plus`), et les pertes de recharge sont à 0 par défaut.
 
