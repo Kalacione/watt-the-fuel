@@ -135,7 +135,7 @@ a.bouton, a.bouton-sec { text-decoration: none; }
 .cout-droite.rentable b { color: var(--vert); } .cout-droite.marginal b { color: var(--orange); } .cout-droite.pas_rentable b { color: var(--rouge); }
 .liste li { padding: 10px 14px; }
 .mini-badge { border: 1px solid var(--bord); background: var(--fond); border-radius: 999px; padding: 4px 8px; min-height: 32px; font-size: 12px; font-weight: 600; color: var(--accent); cursor: pointer; white-space: nowrap; }
-.pastille { width: 132px; flex-shrink: 0; display: flex; gap: 6px; align-items: baseline; }
-.pastille b { font-variant-numeric: tabular-nums; width: 48px; text-align: right; }
-.pastille span { flex: 1; text-align: left; }
+.pastille { width: 104px; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; border-radius: 12px; padding: 6px 10px; line-height: 1.1; }
+.pastille b { font: 700 18px var(--titre); font-variant-numeric: tabular-nums; }
+.pastille span { font-size: 11px; font-weight: 600; }
 .cout-droite b { font-variant-numeric: tabular-nums; }
