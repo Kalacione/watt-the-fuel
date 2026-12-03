@@ -20,7 +20,6 @@ input[type=range] { accent-color: var(--accent); width: 100%; margin: 0; height:
 
 /* Verdict : bandeau sombre */
 .hero { background: var(--encre); color: #fff; padding: 14px 20px 12px; border-radius: 0 0 24px 24px; display: flex; flex-direction: column; gap: 8px; }
-.hero h1 { font-size: 18px; }
 .hero .petit { color: var(--gris2); }
 .chip { font-size: 12px; font-weight: 600; color: #BFE3F5; border: 1px solid #3A4A57; padding: 5px 10px; border-radius: 999px; background: none; }
 .seuil { display: flex; flex-direction: column; gap: 2px; }
@@ -141,5 +140,8 @@ a.bouton, a.bouton-sec { text-decoration: none; }
 .pastille.rentable span { color: var(--vert); } .pastille.marginal span { color: var(--orange); } .pastille.pas_rentable span { color: var(--rouge); }
 .cout-droite b { font-variant-numeric: tabular-nums; }
 .cartes2 .carte > .ligne { min-height: 32px; }
-.titre-app { display: flex; align-items: center; gap: 4px; }
-.logo { height: 28px; width: 28px; }
+.hero .titre-app { font-size: 22px; white-space: nowrap; }
+/* La pompe fait office de « ! » : même hauteur que les capitales, posée sur la ligne de base. */
+.titre-app span { text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.03em; text-decoration-skip-ink: none; }
+/* corps de la pompe = hauteur des capitales, son socle aligné sur le trait */
+.logo { height: 0.84em; width: auto; vertical-align: -0.1em; margin-left: 0.2em; }

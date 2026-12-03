@@ -21,6 +21,8 @@ Une pompe dont le corps forme le « ! », et un tuyau qui finit en prise électr
 
 Le PNG fige la police ; le SVG prend celle du système (Space Grotesk si installée).
 
+Logo avec le nom : le texte est souligné d'un trait de sa couleur, posé sur la même ligne que le socle de la pompe ; le corps de la pompe a la hauteur des capitales. Même règle pour le titre de l'appli (`.titre-app`).
+
 ### Icônes de l'appli (`app/`)
 
 | Fichier | Usage |
