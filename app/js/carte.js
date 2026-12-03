@@ -3,7 +3,7 @@
 // (le service worker ignore les requêtes externes). À revoir si l'app devient publique et fréquentée.
 
 let carte = null, calque = null, cadrage = '';
-const marqueurs = new Map(); // id de borne → marqueur
+const marqueurs = new Map(); // id de borne ou de station (st-…) → marqueur
 
 /** Lien d'itinéraire vers un point : ouvre l'app GPS du téléphone (Google Maps, ou Plans sur iPhone). */
 export const lienItineraire = ({ lat, lon }) =>
@@ -12,7 +12,7 @@ export const lienItineraire = ({ lat, lon }) =>
 /**
  * Dessine position, rayon, bornes et stations.
  * @param {HTMLElement} el
- * @param {{ position, rayon, bornes: [{id, nom, lat, lon, prix, code, html}], stations: [{nom, lat, lon, prix, label}], onBorne }} d
+ * @param {{ position, rayon, bornes: [{id, nom, lat, lon, prix, code, html}], stations: [{id, nom, lat, lon, prix, label}], onBorne }} d
  */
 export function dessinerCarte(el, { position, rayon, bornes, stations, onBorne }) {
   if (!globalThis.L || !position || !el.offsetWidth) return; // carte cachée : dessinée à l'affichage
@@ -35,7 +35,7 @@ export function dessinerCarte(el, { position, rayon, bornes, stations, onBorne }
 
   const pin = (texte, classe) => L.divIcon({ className: '', html: `<span class="pin ${classe}">${texte}</span>`, iconSize: [52, 24], iconAnchor: [26, 12] });
   for (const s of stations) {
-    L.marker([s.lat, s.lon], { icon: pin(s.label, 'station'), title: s.nom }).bindPopup(s.html).addTo(calque);
+    marqueurs.set(s.id, L.marker([s.lat, s.lon], { icon: pin(s.label, 'station'), title: s.nom }).bindPopup(s.html).addTo(calque));
   }
   for (const b of bornes) {
     marqueurs.set(b.id, L.marker([b.lat, b.lon], { icon: pin(b.label, b.code || 'inconnu'), title: b.nom, zIndexOffset: 1000 })
@@ -52,7 +52,7 @@ export function redimensionner() {
   if (carte) { carte.invalidateSize(); cadrage = ''; }
 }
 
-/** Centre la carte sur une borne et ouvre sa bulle. */
+/** Centre la carte sur une borne ou une station et ouvre sa bulle. */
 export function montrer(id) {
   const m = marqueurs.get(id);
   if (m) { carte.setView(m.getLatLng(), Math.max(carte.getZoom(), 15)); m.openPopup(); }

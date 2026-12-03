@@ -69,18 +69,13 @@
 
 <!-- 2. Autour de toi : carte + liste -->
 <section id="autour" class="vue" hidden>
-  <header class="entete"><h1>Autour de toi</h1>
-    <div id="filtre" class="pilules" role="radiogroup" aria-label="Afficher">
-      <button type="button" role="radio" data-filtre="tout">Tout</button>
-      <button type="button" role="radio" data-filtre="bornes">Bornes</button>
-      <button type="button" role="radio" data-filtre="essence">Essence</button>
-    </div>
-  </header>
+  <header class="entete"><h1>Autour de toi</h1></header>
   <div id="carte" class="carte-osm bloc" role="region" aria-label="Carte des bornes et stations"></div>
   <div class="pilules bloc tri" id="tri" role="radiogroup" aria-label="Trier la liste">
     <span class="petit">Trier par</span>
     <button type="button" role="radio" data-tri="distance">Distance ↑</button>
     <button type="button" role="radio" data-tri="prix">Prix ↑</button>
+    <label class="case"><input type="checkbox" id="voir-stations"> Stations essence</label>
   </div>
   <ul id="liste" class="liste"></ul>
   <form id="form-saisie" class="bloc carte formulaire">

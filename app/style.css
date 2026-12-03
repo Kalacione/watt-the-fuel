@@ -67,8 +67,10 @@ input[type=range] { accent-color: var(--accent); width: 100%; margin: 0; height:
 .liste li { background: #fff; border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .liste li > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .liste .nom { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.liste .vieux { opacity: .55; }
 .liste li[data-id] { cursor: pointer; }
+.liste .dist { color: var(--encre); font-weight: 700; }
+.case { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 13px; font-weight: 600; min-height: 44px; cursor: pointer; }
+.case input { width: 18px; height: 18px; accent-color: #0E7C74; margin: 0; }
 .badge { font-size: 12px; font-weight: 700; padding: 5px 9px; border-radius: 999px; white-space: nowrap; background: #EEF0EE; }
 .badge.rentable { color: var(--vert); background: var(--vert-f); }
 .badge.marginal { color: var(--orange); background: var(--orange-f); }
