@@ -23,7 +23,7 @@ const etat = {
   choix: null,          // { prix, source } : prix tapé pour une borne absente
   ouverte: null,        // id de la borne dépliée sur Verdict
   focus: null,          // id de la borne à montrer sur la carte
-  tri: 'distance', stations: false, // stations essence masquées par défaut dans Autour
+  tri: 'distance', filtre: 'bornes', // Autour : 'bornes' | 'tout' | 'essence'
 };
 const r = () => etat.r;
 const enregistrer = () => sauver(etat.r);
@@ -211,7 +211,7 @@ const coutDroite = (c100, code) => (c100 == null ? '<span class="badge">prix ?</
 const majCourte = (iso) => (new Date(iso).toDateString() === new Date().toDateString() ? heure(iso) : dateCourte(iso));
 
 function afficherAutour() {
-  $('#voir-stations').checked = etat.stations;
+  $('#filtre').value = etat.filtre;
   majTri();
   const ul = $('#liste');
   if (!r().position) { ul.innerHTML = '<li class="vide">Position inconnue : active la géolocalisation ou saisis ton code postal dans Réglages.</li>'; return; }
@@ -219,7 +219,7 @@ function afficherAutour() {
   const { v, nomCarbu } = contexte();
   const s100 = r().saison === 'auto' ? saisonDuJour() : r().saison;
   const items = [], pinsBornes = [], pinsStations = [];
-  {
+  if (etat.filtre !== 'essence') {
     for (const b of bornesAutour(etat.tri)) {
       const code = verdictBorne(b.prix)?.code || '';
       pinsBornes.push({ ...b, code, label: b.prix > 0 ? fr(b.prix) : '?', html:
@@ -234,7 +234,7 @@ function afficherAutour() {
           ${b.origine === 'saisi' ? `<button type="button" class="suppr" data-suppr="${esc(b.id)}" aria-label="Supprimer ce prix">✕</button>` : ''}</span></li>` });
     }
   }
-  if (etat.stations && etat.carbu?.stations) {
+  if (etat.filtre !== 'bornes' && etat.carbu?.stations) {
     for (const st of etat.carbu.stations) {
       pinsStations.push({ ...st, id: `st-${st.id}`, label: fr(st.prix, 3), html:
         `<b>${esc(st.nom)}</b><br>${fr(v.ct * st.prix)} € les 100 km (${esc(nomCarbu)} ${fr(st.prix, 3)} €/L)<br><a href="${lienItineraire(st)}" target="_blank" rel="noopener">Y aller</a>` });
@@ -333,7 +333,7 @@ function brancher() {
   });
 
   // Autour
-  $('#voir-stations').addEventListener('change', (e) => { etat.stations = e.target.checked; afficherAutour(); });
+  $('#filtre').addEventListener('change', (e) => { etat.filtre = e.target.value; afficherAutour(); });
   $('#liste').addEventListener('click', (e) => {
     const s = e.target.closest('[data-suppr]');
     if (s) { r().mesPrix = r().mesPrix.filter((m) => cleSaisie(m) !== s.dataset.suppr); enregistrer(); toutAfficher(); return; }
