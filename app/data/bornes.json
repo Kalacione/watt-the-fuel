@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "genere_le": "2026-12-03T02:30:00Z",
+  "source": "EXEMPLE FICTIF : remplacé chaque nuit par le fichier QualiCharge du back",
+  "nb": 2,
+  "bornes": [
+    { "id": "FREXEMPLE0001", "nom": "Exemple borne rapide", "operateur": "Exemple", "lat": 48.8606, "lon": 2.3376, "puissance_kw": 150, "nb_pdc": 6, "prix_kwh": 0.44, "prix_kwh_min": 0.44, "frais_en_plus": false, "ttc": true, "tarif_du": "2026-12-03" },
+    { "id": "FREXEMPLE0002", "nom": "Exemple parking", "operateur": "Exemple", "lat": 48.8530, "lon": 2.3499, "puissance_kw": 50, "nb_pdc": 2, "prix_kwh": 0.65, "prix_kwh_min": 0.39, "frais_en_plus": true, "ttc": false, "tarif_du": "2026-12-01" }
+  ]
+}
