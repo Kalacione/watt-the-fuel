@@ -17,6 +17,7 @@ export const DEFAUTS = {
   actif: 0,                           // index du véhicule de référence
   tarif: 'base',                      // id de tarifs-domicile.json, ou 'perso'
   prixPerso: null,                    // €/kWh, si tarif = 'perso'
+  cp: '',                             // code postal saisi : prime sur le GPS
   prixCarbuManuel: {},                // { e10: 1.95 } : secours si l'API ne répond pas
   mesPrix: [],                        // [{ id, nom, lat, lon, prix_kwh, saisi_le }]
 };

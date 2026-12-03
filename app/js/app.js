@@ -1,7 +1,7 @@
 // app.js — colle l'interface aux modules. Aucune logique de calcul ici.
 
 import { CARBURANTS, charger, sauver, exporter, importer, prixMaison } from './reglages.js';
-import { positionGps, positionCodePostal } from './geo.js';
+import { positionGps, positionCodePostal, nomCommune, distanceKm } from './geo.js';
 import { prixLocal } from './carburants.js';
 import { chargerOfficielles, fusionner, autour, aReverifier, nouvelleSaisie, cleSaisie } from './bornes.js';
 import { vueVerdict, fr } from './verdict.js';
@@ -50,8 +50,15 @@ function contexte() {
 
 async function localiser() {
   try {
-    const p = await positionGps();
-    r().position = p; enregistrer();
+    // Code postal saisi : il prime sur le GPS (imprécis sur PC, localisé par l'IP).
+    if (r().cp) { if (!r().position || r().position.source === 'gps') r().position = await positionCodePostal(r().cp); }
+    else {
+      const p = await positionGps();
+      const avant = r().position;
+      p.nom = avant?.source === 'gps' && distanceKm(avant, p) < 1 ? avant.nom : await nomCommune(p);
+      r().position = p;
+    }
+    enregistrer(); afficherPosition();
   } catch {
     if (!r().position) etat.carbuErreur = 'Position inconnue : active la géolocalisation ou saisis ton code postal dans Réglages.';
   }
@@ -256,7 +263,8 @@ function afficherReglages() {
   $('#tarif-info').textContent = `Tarif Bleu au ${dateCourte(etat.tarifs.date_effet)}/${etat.tarifs.date_effet?.slice(0, 4)} (CRE), mis à jour en février et en août.`;
   f.prixCarbuManuel.value = x.prixCarbuManuel[vehicule().carburant] ?? '';
   f.prixCarbuManuel.closest('label').firstChild.textContent = `${CARBURANTS[vehicule().carburant]}, si l'API ne répond pas `;
-  $('#position-info').textContent = x.position ? `Position : ${x.position.source === 'gps' ? 'GPS' : x.position.source}` : 'Position inconnue';
+  f.cp.value = x.cp;
+  $('#position-info').textContent = x.position ? `Position : ${x.position.source === 'gps' ? `GPS${x.position.nom ? `, ${x.position.nom}` : ''}` : x.position.source}` : 'Position inconnue';
   $('#nb-prix').textContent = x.mesPrix.length;
   $('#liste-vehicules').innerHTML = x.vehicules.map((v, i) => `
     <div class="vehicule" data-i="${i}">
@@ -274,7 +282,13 @@ function afficherSources() {
   $('#src-cre').textContent = t ? `${dateCourte(t)}/${t.slice(0, 4)}` : '?';
 }
 
-function toutAfficher() { afficherVerdict(); afficherAutour(); afficherReglages(); afficherSources(); }
+/** Ville en haut à droite du bandeau ; un clic mène aux réglages. */
+function afficherPosition() {
+  const p = r().position;
+  $('#position-chip').textContent = p ? `📍 ${p.nom || (p.source === 'gps' ? 'GPS' : p.source)}` : '📍 Position ?';
+}
+
+function toutAfficher() { afficherPosition(); afficherVerdict(); afficherAutour(); afficherReglages(); afficherSources(); }
 
 // ---------- Navigation ----------
 
@@ -370,8 +384,12 @@ function brancher() {
     r().vehicules.push({ nom: `Voiture ${r().vehicules.length + 1}`, carburant: 'e10', ct: 7 }); enregistrer(); afficherReglages(); afficherVerdict();
   });
   $('#btn-cp').addEventListener('click', async () => {
-    try { r().position = await positionCodePostal(f.cp.value.trim()); enregistrer(); majCarbu(); }
-    catch (err) { $('#position-info').textContent = err.message; }
+    const cp = f.cp.value.trim();
+    try {
+      // Champ vidé : retour au GPS.
+      if (cp) r().position = await positionCodePostal(cp); else r().position = null;
+      r().cp = cp; enregistrer(); await majCarbu(); afficherReglages();
+    } catch (err) { $('#position-info').textContent = err.message; }
   });
 
   $('#exporter').addEventListener('click', () => {

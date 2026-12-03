@@ -25,6 +25,8 @@ input[type=range] { accent-color: var(--accent); width: 100%; margin: 0; height:
 .seuil { display: flex; flex-direction: column; gap: 2px; }
 .gros { font: 600 34px/1.05 var(--titre); letter-spacing: -1px; }
 .ligne-seuil { display: flex; align-items: baseline; gap: 8px; font-size: 14px; color: var(--gris2); }
+.ligne-seuil .chip { margin-left: auto; align-self: center; }
+#position-chip { text-decoration: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rayon input { flex: 1; }
 .rayon label, .rayon strong { flex-shrink: 0; }
 .unite { font-size: 16px; font-weight: 500; letter-spacing: 0; color: var(--gris2); }
@@ -140,7 +142,7 @@ a.bouton, a.bouton-sec { text-decoration: none; }
 .pastille.rentable span { color: var(--vert); } .pastille.marginal span { color: var(--orange); } .pastille.pas_rentable span { color: var(--rouge); }
 .cout-droite b { font-variant-numeric: tabular-nums; }
 .cartes2 .carte > .ligne { min-height: 32px; }
-.hero .titre-app { font-size: 22px; white-space: nowrap; }
+.hero .titre-app { font-size: 26px; white-space: nowrap; }
 /* La pompe fait office de « ! » : même hauteur que les capitales, posée sur la ligne de base. */
 /* « ! » de la pompe = hauteur des capitales, son point posé sur la ligne de base */
 .logo { height: 1em; width: auto; vertical-align: -0.16em; margin-left: 0.22em; }
