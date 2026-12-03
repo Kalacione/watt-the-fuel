@@ -152,12 +152,7 @@ function htmlVerdict(vd, source) {
     <span class="tag"><span class="ico" aria-hidden="true">${vd.icone}</span>${vd.tag}</span>
     <span class="titre">${esc(vd.titre)}</span>
     <span class="detail">${esc(vd.detail)}</span>
-    <div class="cout3" aria-label="Coût aux 100 km">
-      <div class="${vd.code}"><span class="etiq">Ici</span><b>${fr(vd.coutBorne)} €</b></div>
-      <div><span class="etiq">${esc(nomCarbu)}</span><b>${fr(vd.coutCarbu)} €</b></div>
-      <div><span class="etiq">Maison</span><b>${fr(vd.coutMaison)} €</b></div>
-    </div>
-    <span class="etiq">les 100 km · ${esc(source)}</span>
+    <div class="cout-ici"><b>${fr(vd.coutBorne)} €</b> les 100 km ici <span class="etiq">· ${esc(source)}</span></div>
     ${j ? `<div class="ligne"><span class="petit">Prix de cette borne comparé à ta maison</span><span class="mult">×${fr(j.mult)}</span></div>
     <div class="jauge" role="img" aria-label="La borne coûte ${fr(j.mult)} fois le prix maison">
       <i class="z1" style="width:${j.wVert}%"></i><i class="z2" style="width:${j.wOrange}%"></i><i class="z3"></i>

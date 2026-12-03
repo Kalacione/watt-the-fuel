@@ -127,7 +127,5 @@ a.bouton, a.bouton-sec { text-decoration: none; }
 .pin.station { background: #fff; color: var(--encre); border-color: #8A9196; font-weight: 600; }
 .leaflet-popup-content .lien { margin: 0; height: auto; padding: 4px 0; }
 .prix-carbu { font-size: 12px; font-weight: 500; opacity: .85; }
-.cout3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 4px; }
-.cout3 > div { background: #fff; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; }
-.cout3 b { font: 600 20px var(--titre); }
-.cout3 .rentable b { color: var(--vert); } .cout3 .marginal b { color: var(--orange); } .cout3 .pas_rentable b { color: var(--rouge); }
+.cout-ici { font-size: 13px; }
+.cout-ici b { font: 600 22px var(--titre); color: var(--c); }
