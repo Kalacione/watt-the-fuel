@@ -69,8 +69,8 @@ input[type=range] { accent-color: var(--accent); width: 100%; margin: 0; height:
 .liste .nom { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .liste li[data-id] { cursor: pointer; }
 .liste .dist { color: var(--encre); font-weight: 700; }
-.filtre { appearance: none; -webkit-appearance: none; font: inherit; font-size: 14px; font-weight: 600; min-height: 40px; padding: 0 40px 0 16px; border: 1px solid var(--bord); border-radius: 999px; color: var(--encre); cursor: pointer;
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2312171C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center / 12px 8px; }
+.filtre { appearance: none; -webkit-appearance: none; font: inherit; font-size: 14px; font-weight: 600; min-height: 40px; padding: 0 34px 0 14px; border: 1px solid var(--bord); border-radius: 999px; color: var(--encre); cursor: pointer;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2312171C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center / 12px 8px; }
 .badge { font-size: 12px; font-weight: 700; padding: 5px 9px; border-radius: 999px; white-space: nowrap; background: #EEF0EE; }
 .badge.rentable { color: var(--vert); background: var(--vert-f); }
 .badge.marginal { color: var(--orange); background: var(--orange-f); }
