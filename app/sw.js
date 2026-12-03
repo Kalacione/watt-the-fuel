@@ -1,7 +1,7 @@
 // sw.js — hors ligne : réseau d'abord, cache en secours. Les API externes ne passent pas ici
 // (leurs réponses sont gardées en localStorage par carburants.js).
-const CACHE = 'rop-v14';
-const COQUILLE = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icon.svg', 'logo.svg',
+const CACHE = 'rop-v15';
+const COQUILLE = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icon.svg', 'logo.svg', 'icon-192.png',
   'js/app.js', 'js/calcul.js', 'js/reglages.js', 'js/geo.js', 'js/carburants.js', 'js/bornes.js', 'js/verdict.js', 'js/carte.js',
   'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css',
   'data/tarifs-domicile.json', 'data/bornes.json'];
