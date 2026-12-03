@@ -10,6 +10,8 @@ Elle compare, aux 100 km, le prix d'une recharge à une borne publique, le prix 
   <img src="docs/captures/reglages.png" alt="Écran Réglages" width="250">
 </p>
 
+Règles et recettes communes : [kalanet](https://github.com/Kalacione/kalanet/blob/main/docs/recettes/README.md). Agents : [CLAUDE.md](CLAUDE.md).
+
 ## Ce que fait l'app
 
 - **Verdict** : vert, orange ou rouge pour une borne donnée, avec le gain par rapport à l'essence.
@@ -65,17 +67,16 @@ Limites connues : les frais de session ou à la minute ne sont pas encore intég
 | Dossier | Contenu |
 |---|---|
 | [`app/`](app/) | PWA statique, HTML/JS sans framework ni build |
-| [`backend/`](backend/) | Caddy (HTTPS, fichiers statiques) + api Rust (axum, SQLite) en Docker. Génère `bornes.json` chaque nuit |
-| [`docs/`](docs/) | Formules (source de `calcul.js`), conception serveur V1/V2, sources de données, notes |
-| [`watt.sh`](watt.sh) | Menu pour tester, servir en local, déployer et mettre à jour |
+| [`backend/`](backend/) | api Rust (axum, SQLite), image Docker. Génère `bornes.json` chaque nuit |
+| [`docs/`](docs/) | Formules (source de `calcul.js`), conception serveur V1/V2, sources de données, [décisions](docs/decisions/README.md), [briques](docs/briques.md) |
+| [`watt.sh`](watt.sh) | Menu de dev : tests, PWA en local |
 
 ## Getting started
 
 Prérequis : `git`, `bash`. Ensuite selon ce que tu fais :
 
 - tester et servir en local : Node ≥ 18 et `python3` ;
-- déployer : Docker avec le plugin `compose`, un domaine qui pointe vers le serveur (DNS A/AAAA), ports 80 et 443 ouverts ;
-- tests Rust (optionnel) : `cargo`.
+- tests Rust : `cargo`, ou Docker à défaut.
 
 ```sh
 git clone https://github.com/Kalacione/watt-the-fuel.git
@@ -83,7 +84,7 @@ cd watt-the-fuel
 ./watt.sh
 ```
 
-Le script affiche l'état (outils présents, `.env`, conteneurs, santé de l'api) puis un menu numéroté.
+Le script affiche l'état (outils présents) puis un menu numéroté.
 
 ### En local
 
@@ -98,18 +99,19 @@ Sans le script :
 cd app && npm test && npm run serve
 ```
 
-### Sur un serveur (Docker)
+### Mise en ligne
 
-1. Option **4** : au premier lancement, le script crée `backend/.env` (il demande le domaine), puis lance `docker compose up -d --build`. Caddy obtient le certificat HTTPS tout seul.
-2. La première génération de `bornes.json` démarre avec l'api (~1 min). Option **7** pour suivre les journaux, option **6** pour la relancer à la main avec un rapport de couverture.
-3. Vérifier : `https://<ton-domaine>/api/sante`.
+`https://wtf.kalacione.com` ([décision 0001](docs/decisions/0001-hebergement.md)). Rien ne se déploie depuis ce dépôt : la CI publie l'image de l'api (`ghcr.io/kalacione/watt-the-fuel-api:<hash>`) à chaque commit de `main`, la mise en ligne se fait à part. Ce que l'api attend : [`backend/README.md`](backend/README.md).
 
-Ensuite :
+Si la PWA a changé, incrémente `CACHE` dans [`app/sw.js`](app/sw.js) avant de merger, sinon les téléphones gardent l'ancienne version.
 
-- **Mettre à jour** : option **5** (`git pull` + reconstruction des conteneurs). Si la PWA a changé, incrémente `CACHE` dans [`app/sw.js`](app/sw.js) avant de déployer, sinon les téléphones gardent l'ancienne version.
-- **Arrêter** : option **8**. Les données restent dans les volumes Docker.
+## Avant de pousser
 
-Réglages du back (`backend/.env`) : `DOMAINE`, `DOSSIER_PWA`, `HEURE_UTC` (heure de la génération nocturne). Détails : [`backend/README.md`](backend/README.md).
+```sh
+(cd app && npm test) && (cd docs/formules && npm test) && (cd backend/api && cargo test --locked)
+```
+
+Ou `./watt.sh`, option 1. La CI rejoue les trois sur chaque PR.
 
 ## Modifier les formules
 
@@ -126,7 +128,7 @@ Un test échoue si les deux fichiers diffèrent.
 - Pas de compte, pas de cookie, pas de mesure d'audience.
 - Réglages et prix saisis : `localStorage` du téléphone, jamais envoyés.
 - Position : sert seulement à trier les bornes et à interroger l'API carburant.
-- Journaux Caddy : IP tronquées (/24 en IPv4, /48 en IPv6), gardés 24 h.
+- Pas de journal d'accès sur `wtf.kalacione.com`.
 - Le site n'est pas indexé (`robots.txt` + `noindex`).
 
 ## Et après (V2)

@@ -6,6 +6,5 @@ RUN cargo build --release
 
 FROM debian:bookworm-slim
 COPY --from=build /src/target/release/api /usr/local/bin/api
-VOLUME ["/data", "/db"]
 EXPOSE 8080
 CMD ["api"]

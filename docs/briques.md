@@ -1,0 +1,13 @@
+# Briques
+
+Chaque outil retenu, écarté ou à l'étude prend une ligne. Les briques d'infra sont dans [celles de kalanet](https://github.com/Kalacione/kalanet/blob/main/docs/briques.md).
+
+| Brique | Besoin | Statut | Raison |
+|---|---|---|---|
+| PWA HTML/JS sans framework ni build | L'app | Retenue (2026-12-03) | Rien à construire, servie telle quelle |
+| API prix-carburants (data.economie.gouv.fr), appel direct du navigateur | Prix du litre | Retenue (2026-12-03) | CORS ouvert, aucun serveur à tenir |
+| QualiCharge (data.gouv.fr) | Prix et position des bornes | Retenue (2026-12-03) | Seule source ouverte des tarifs publiés |
+| Api Rust (axum, SQLite), boucle tokio | Générer `bornes.json` chaque nuit | Retenue (2026-12-03) | Un binaire, pas de conteneur cron à part ; prêt pour les routes V2 |
+| Caddy dans le compose du projet | HTTPS, statique, proxy | Écartée (2026-12-03) | Un reverse proxy existe déjà côté serveur ([0001](decisions/0001-hebergement.md)) |
+| `watt.sh` qui déploie (`git pull` + `compose up` sur le serveur) | Mettre en ligne | Écartée (2026-12-03) | Laissait un clone et un accès GitHub sur un serveur public. Déploiement fait hors de ce dépôt |
+| Cloudflare Pages / Worker + D1 | Héberger V1 / V2 | Plan B | Écartés le 03/12/2026 pour tout garder chez soi, en Docker |
