@@ -131,4 +131,4 @@ Prévu, pas fait : carte des bornes, prix effectif avec frais de session, mix ma
 
 ## Licence
 
-Aucune licence n'est encore choisie pour le code. Les données réutilisées gardent leur propre licence (voir plus haut).
+Code sous [WTFPL v2](LICENSE) : fais-en ce que tu veux. Les données réutilisées gardent leur propre licence (voir plus haut), dont la mention des sources exigée par l'Etalab 2.0.
