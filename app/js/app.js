@@ -147,7 +147,7 @@ function verdictBorne(prix) {
 
 /** Détail d'un verdict : titre, texte, coûts aux 100 km, jauge ×N maison. */
 function htmlVerdict(vd, source) {
-  const { nomCarbu } = contexte(), j = vd.jauge;
+  const { nomCarbu, pm } = contexte(), j = vd.jauge;
   return `
     <span class="tag"><span class="ico" aria-hidden="true">${vd.icone}</span>${vd.tag}</span>
     <span class="titre">${esc(vd.titre)}</span>
@@ -158,11 +158,11 @@ function htmlVerdict(vd, source) {
       <div><span class="etiq">Maison</span><b>${fr(vd.coutMaison)} €</b></div>
     </div>
     <span class="etiq">les 100 km · ${esc(source)}</span>
-    ${j ? `<div class="ligne"><span class="petit">Cette borne vs ta maison</span><span class="mult">×${fr(j.mult)}</span></div>
+    ${j ? `<div class="ligne"><span class="petit">Prix de cette borne comparé à ta maison</span><span class="mult">×${fr(j.mult)}</span></div>
     <div class="jauge" role="img" aria-label="La borne coûte ${fr(j.mult)} fois le prix maison">
       <i class="z1" style="width:${j.wVert}%"></i><i class="z2" style="width:${j.wOrange}%"></i><i class="z3"></i>
       <span class="curseur" style="left:${j.curseur}%"></span></div>
-    <div class="ligne petit"><span>×1 maison</span><span>vert sous ×${fr(j.multVert, 1)} · ${esc(nomCarbu)} ×${fr(j.multEq, 1)}</span><span>×5</span></div>` : ''}`;
+    <span class="petit">Rentable sous ${fr(j.multVert * pm.prix)} €/kWh (×${fr(j.multVert, 1)} le prix maison). Au-dessus de ${fr(j.multEq * pm.prix)} €/kWh (×${fr(j.multEq, 1)}), le ${esc(nomCarbu)} revient moins cher.</span>` : ''}`;
 }
 
 const sourceBorne = (b) => (b.origine === 'officiel' ? `officiel, tarif du ${dateCourte(b.date)}` : `saisi par toi le ${dateCourte(b.date)}`);
