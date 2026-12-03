@@ -53,10 +53,10 @@ Limites connues : les frais de session ou à la minute ne sont pas encore intég
 
 | Donnée | Source | Fraîcheur | Licence |
 |---|---|---|---|
-| Prix des carburants | Flux instantané v2 (DGCCRF), API data.economie.gouv.fr, appelée en direct par le navigateur | 10 min ; prix ignorés au-delà de 7 jours ; médiane des stations proches | Licence Ouverte / Etalab 2.0 |
-| Prix et position des bornes | QualiCharge, jeux `qualicharge-irve-tarifs` et `qualicharge-irve-statique` (data.gouv.fr), transformés chaque nuit par l'api en `bornes.json` | 1 fois par nuit | Licence Ouverte / Etalab 2.0 |
-| Tarif maison | Tarif Bleu résidentiel 6 kVA TTC (CRE), saisi à la main dans [`app/data/tarifs-domicile.json`](app/data/tarifs-domicile.json) | à mettre à jour en février et en août (prochain : 01/02/2027) | « © CRE », licence à confirmer |
-| Code postal → position | geo.api.gouv.fr | à la demande | Licence Ouverte / Etalab 2.0 |
+| Prix des carburants | [Flux instantané v2](https://www.data.gouv.fr/datasets/prix-des-carburants-en-france-flux-instantane-v2-amelioree) (DGCCRF), API data.economie.gouv.fr, appelée en direct par le navigateur | 10 min ; prix ignorés au-delà de 7 jours ; médiane des stations proches | [Licence Ouverte / Etalab 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) |
+| Prix et position des bornes | [QualiCharge](https://www.data.gouv.fr/datasets/infrastructures-de-recharge-pour-vehicules-electriques-donnees-ouvertes), jeux `qualicharge-irve-tarifs` et `qualicharge-irve-statique` (data.gouv.fr), transformés chaque nuit par l'api en `bornes.json` | 1 fois par nuit | [Licence Ouverte / Etalab 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) |
+| Tarif maison | Tarif Bleu résidentiel 6 kVA TTC ([CRE](https://www.cre.fr/documents/open-data/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels.html)), saisi à la main dans [`app/data/tarifs-domicile.json`](app/data/tarifs-domicile.json) | à mettre à jour en février et en août (prochain : 01/02/2027) | « © CRE », licence à confirmer |
+| Code postal → position | [geo.api.gouv.fr](https://geo.api.gouv.fr/) | à la demande | [Licence Ouverte / Etalab 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) |
 
 La mention des sources est affichée dans l'app (obligatoire avec Etalab 2.0).
 
