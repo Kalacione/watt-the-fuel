@@ -1,0 +1,17 @@
+# Secrets / config locale
+.env
+
+# Rust
+backend/api/target/
+
+# Node
+node_modules/
+
+# Journaux Caddy (on garde le dossier)
+backend/logs/*
+!backend/logs/.gitkeep
+
+# Système / éditeurs
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#12171C">
+<title>Recharge ou Plein ?</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<div class="app">
+
+<!-- 1. Verdict -->
+<main id="verdict" class="vue">
+  <section class="hero" aria-label="Seuil du jour">
+    <div class="ligne">
+      <h1>Recharge ou Plein ?</h1>
+      <span id="saison-chip" class="chip"></span>
+    </div>
+    <div id="vehicules" role="radiogroup" aria-label="Voiture thermique de référence" class="segment"></div>
+    <div class="seuil">
+      <span class="petit">Une borne vaut le coup sous</span>
+      <span class="gros"><span id="seuil">–</span><span class="unite"> €/kWh</span></span>
+      <span id="seuil-detail" class="petit"></span>
+    </div>
+    <div class="rayon">
+      <div class="ligne petit"><label for="rayon">Rayon de recherche</label><strong id="rayon-val"></strong></div>
+      <input id="rayon" type="range" min="1" max="25" step="1">
+    </div>
+  </section>
+
+  <p id="alerte" class="alerte" hidden></p>
+
+  <section class="cartes2">
+    <div class="carte"><span id="carbu-nom" class="etiq">Carburant</span><span id="cout-carbu" class="val">–</span><span class="etiq">les 100 km</span></div>
+    <div class="carte"><span class="etiq">Maison</span><span id="cout-maison" class="val">–</span><span class="etiq">les 100 km</span></div>
+  </section>
+
+  <section class="bloc">
+    <h2 class="titre-bloc">Bornes proches</h2>
+    <div id="bornes-proches" class="bornes-proches"></div>
+    <div class="ligne saisie">
+      <label for="prix-borne">Autre prix</label>
+      <input id="prix-borne" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,65">
+      <span>€/kWh</span>
+    </div>
+  </section>
+
+  <section id="carte-verdict" class="verdict" aria-live="polite" hidden></section>
+</main>
+
+<!-- 2. Autour de toi (liste ; la carte viendra en V2) -->
+<section id="autour" class="vue" hidden>
+  <header class="entete"><h1>Autour de toi</h1>
+    <div id="filtre" class="pilules" role="radiogroup" aria-label="Afficher">
+      <button type="button" role="radio" data-filtre="tout">Tout</button>
+      <button type="button" role="radio" data-filtre="bornes">Bornes</button>
+      <button type="button" role="radio" data-filtre="essence">Essence</button>
+    </div>
+  </header>
+  <div class="pilules bloc" id="tri" role="radiogroup" aria-label="Trier la liste">
+    <span class="petit">Trier par</span>
+    <button type="button" role="radio" data-tri="distance">Distance ↑</button>
+    <button type="button" role="radio" data-tri="prix">Prix ↑</button>
+  </div>
+  <ul id="liste" class="liste"></ul>
+  <form id="form-saisie" class="bloc carte formulaire">
+    <h2 class="titre-bloc">Saisir le prix d'une borne</h2>
+    <p class="petit">La position du moment est enregistrée avec le prix. Prix au kWh uniquement.</p>
+    <label>Nom <input name="nom" type="text" placeholder="Parking centre" maxlength="60"></label>
+    <label>Prix (€/kWh) <input name="prix" type="number" inputmode="decimal" step="0.01" min="0.01" required></label>
+    <button type="submit" class="bouton">Enregistrer</button>
+  </form>
+</section>
+
+<!-- 3. Réglages -->
+<section id="reglages" class="vue" hidden>
+  <header class="entete"><h1>Réglages</h1></header>
+  <form id="form-reglages">
+    <h2 class="titre-bloc bloc">Ma voiture électrique</h2>
+    <div class="carte groupe">
+      <label class="champ">Conso été (avr. à oct.) <span><input name="ce_ete" type="number" step="0.5" min="5" max="40"> kWh</span></label>
+      <label class="champ">Conso hiver (nov. à mars) <span><input name="ce_hiver" type="number" step="0.5" min="5" max="40"> kWh</span></label>
+      <label class="champ">Saison <select name="saison"><option value="auto">Automatique</option><option value="ete">Été</option><option value="hiver">Hiver</option></select></label>
+      <label class="champ">Seuil « rentable » <span><input name="gainMin" type="range" min="15" max="25" step="1"> <output name="gainMinVal"></output> %</span></label>
+    </div>
+
+    <h2 class="titre-bloc bloc">Voitures thermiques de référence</h2>
+    <div id="liste-vehicules" class="carte groupe"></div>
+    <button type="button" id="ajout-vehicule" class="lien">+ Ajouter une voiture</button>
+
+    <h2 class="titre-bloc bloc">Recharge à la maison</h2>
+    <div class="carte groupe">
+      <label class="champ">Mon tarif <select name="tarif" id="tarif"></select></label>
+      <label class="champ" id="champ-perso">Mon prix <span><input name="prixPerso" type="number" step="0.0001" min="0"> €/kWh</span></label>
+      <span id="tarif-info" class="petit pad"></span>
+    </div>
+
+    <h2 class="titre-bloc bloc">Position</h2>
+    <div class="carte groupe">
+      <label class="champ">Code postal (si pas de GPS) <span><input name="cp" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5"> <button type="button" id="btn-cp" class="mini">OK</button></span></label>
+      <span id="position-info" class="petit pad"></span>
+    </div>
+
+    <h2 class="titre-bloc bloc">Prix carburant de secours</h2>
+    <div class="carte groupe">
+      <label class="champ">Si l'API ne répond pas <span><input name="prixCarbuManuel" type="number" step="0.001" min="0" placeholder="auto"> €/L</span></label>
+    </div>
+  </form>
+
+  <h2 class="titre-bloc bloc">Sauvegarde (<span id="nb-prix">0</span> prix saisis)</h2>
+  <div class="deux bloc">
+    <button type="button" id="exporter" class="bouton-sec">Exporter (JSON)</button>
+    <label class="bouton-sec">Importer<input type="file" id="importer" accept="application/json,.json" hidden></label>
+  </div>
+
+  <p class="sources">Tes réglages et tes prix restent sur ce téléphone.</p>
+</section>
+
+<!-- 4. Sources (lien en pied de page) -->
+<section id="sources" class="vue" hidden>
+  <header class="entete"><h1>Sources et licences</h1></header>
+  <p class="sources">Cette appli existe grâce aux données ouvertes publiées par ces producteurs. Merci à eux.</p>
+  <ul class="liste sources-liste">
+    <li><div>
+      <span class="nom">Prix des carburants</span>
+      <span class="petit">Ministère de l'Économie (DGCCRF) · <a href="https://www.data.gouv.fr/datasets/prix-des-carburants-en-france-flux-instantane-v2-amelioree" target="_blank" rel="noopener">Prix des carburants en France, flux instantané v2</a></span>
+      <span class="petit">Mise à jour : <span id="src-carbu">en direct</span> · <a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/" target="_blank" rel="noopener">Licence Ouverte 2.0</a></span>
+    </div></li>
+    <li><div>
+      <span class="nom">Prix des bornes de recharge</span>
+      <span class="petit">QualiCharge (DGEC) · <a href="https://www.data.gouv.fr/datasets/infrastructures-de-recharge-pour-vehicules-electriques-donnees-ouvertes" target="_blank" rel="noopener">Infrastructures de recharge pour véhicules électriques</a></span>
+      <span class="petit">Mise à jour : <span id="src-bornes">?</span> · <a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/" target="_blank" rel="noopener">Licence Ouverte 2.0</a></span>
+    </div></li>
+    <li><div>
+      <span class="nom">Tarifs Bleu (électricité à la maison)</span>
+      <span class="petit">Commission de régulation de l'énergie · <a href="https://www.cre.fr/documents/open-data/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels.html" target="_blank" rel="noopener">Historique des tarifs réglementés résidentiels</a></span>
+      <span class="petit">En vigueur depuis le <span id="src-cre">?</span> · open data CRE</span>
+    </div></li>
+    <li><div>
+      <span class="nom">Communes (recherche par code postal)</span>
+      <span class="petit">DINUM · <a href="https://geo.api.gouv.fr/decoupage-administratif" target="_blank" rel="noopener">API Découpage administratif</a></span>
+      <span class="petit">Mise à jour : en direct · <a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/" target="_blank" rel="noopener">Licence Ouverte 2.0</a></span>
+    </div></li>
+  </ul>
+  <p class="sources">Données retraitées par l'appli : médiane des prix des stations proches, tarifs des bornes convertis en €/kWh TTC, calcul du coût aux 100 km.</p>
+</section>
+
+<footer class="pied"><a href="#sources">Sources et licences</a></footer>
+
+<nav class="nav" aria-label="Navigation">
+  <a href="#verdict">Verdict</a>
+  <a href="#autour">Autour</a>
+  <a href="#reglages">Réglages</a>
+</nav>
+</div>
+</body>
+</html>

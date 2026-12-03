@@ -1,0 +1,11 @@
+{
+  "source": "CRE, tarif Bleu résidentiel 6 kVA TTC",
+  "date_effet": "2026-08-01",
+  "prochain_changement": "2027-02-01",
+  "options": [
+    { "id": "base", "nom": "Bleu Base", "prix": 0.2001 },
+    { "id": "hc", "nom": "Bleu heures creuses", "prix": 0.1589 },
+    { "id": "hp", "nom": "Bleu heures pleines", "prix": 0.2142 },
+    { "id": "tempo_bleu_hc", "nom": "Tempo bleu HC", "prix": 0.1356 }
+  ]
+}

@@ -1,0 +1,53 @@
+# DOMAINE : défini dans .env (ex. bornes.mondomaine.fr). « localhost » pour tester.
+{$DOMAINE:localhost} {
+	encode zstd gzip
+
+	# Discrétion (V1 non annoncée)
+	header X-Robots-Tag "noindex, nofollow"
+	handle /robots.txt {
+		respond "User-agent: *
+Disallow: /
+" 200
+	}
+
+	# JSON générés par l'api (bornes.json…)
+	handle_path /data/* {
+		root * /srv/data
+		header Cache-Control "public, max-age=3600"
+		file_server
+	}
+
+	# api Rust (santé ; routes V2 plus tard)
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+
+	# PWA
+	handle {
+		root * /srv/pwa
+		try_files {path} /index.html
+		file_server
+	}
+
+	# Journal d'accès : IP tronquées (/24, /48), en-têtes retirés, 24 h max
+	log {
+		output file /var/log/caddy/acces.log {
+			roll_size 10MiB
+			roll_keep 1
+			roll_keep_for 24h
+			roll_interval 24h
+		}
+		format filter {
+			request>remote_ip ip_mask {
+				ipv4 24
+				ipv6 48
+			}
+			request>client_ip ip_mask {
+				ipv4 24
+				ipv6 48
+			}
+			request>headers delete
+			resp_headers delete
+		}
+	}
+}
