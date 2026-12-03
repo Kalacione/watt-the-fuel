@@ -142,6 +142,5 @@ a.bouton, a.bouton-sec { text-decoration: none; }
 .cartes2 .carte > .ligne { min-height: 32px; }
 .hero .titre-app { font-size: 22px; white-space: nowrap; }
 /* La pompe fait office de « ! » : même hauteur que les capitales, posée sur la ligne de base. */
-.titre-app span { text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.03em; text-decoration-skip-ink: none; }
-/* corps de la pompe = hauteur des capitales, son socle aligné sur le trait */
-.logo { height: 0.84em; width: auto; vertical-align: -0.1em; margin-left: 0.2em; }
+/* « ! » de la pompe = hauteur des capitales, son point posé sur la ligne de base */
+.logo { height: 1em; width: auto; vertical-align: -0.16em; margin-left: 0.22em; }
