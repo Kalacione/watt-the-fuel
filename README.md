@@ -4,6 +4,14 @@ Petite web app (PWA « Recharge ou Plein ? ») qui répond à une question : **�
 
 Elle compare, aux 100 km, le prix d'une recharge à une borne publique, le prix d'un plein à la station du coin et le prix d'une recharge à la maison. Projet perso, en V1 : pas de compte, pas de suivi, tes réglages restent sur ton téléphone.
 
+<p>
+  <img src="docs/captures/verdict.png" alt="Écran Verdict" width="250">
+  <img src="docs/captures/autour.png" alt="Écran Autour" width="250">
+  <img src="docs/captures/reglages.png" alt="Écran Réglages" width="250">
+</p>
+
+_Captures faites en local avec des données d'exemple (bornes et stations fictives). Pour les refaire : `node docs/captures/capturer.cjs app docs/captures`._
+
 ## Ce que fait l'app
 
 - **Verdict** : vert, orange ou rouge pour une borne donnée, avec le gain par rapport à l'essence.
