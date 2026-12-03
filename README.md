@@ -10,8 +10,6 @@ Elle compare, aux 100 km, le prix d'une recharge à une borne publique, le prix 
   <img src="docs/captures/reglages.png" alt="Écran Réglages" width="250">
 </p>
 
-_Captures faites en local avec des données d'exemple (bornes et stations fictives). Pour les refaire : `node docs/captures/capturer.cjs app docs/captures`._
-
 ## Ce que fait l'app
 
 - **Verdict** : vert, orange ou rouge pour une borne donnée, avec le gain par rapport à l'essence.
