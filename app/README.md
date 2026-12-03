@@ -23,7 +23,7 @@ PWA statique, sans framework ni build. Ouvrir `index.html` via un serveur HTTP (
 - `data/tarifs-domicile.json` : tarifs Bleu CRE au 01/08/2026. À mettre à jour le 01/02/2027.
 
 ## Déploiement
-Copier le dossier tel quel derrière Caddy (HTTPS). `robots.txt` + `<meta name="robots" content="noindex">` déjà en place. Penser à incrémenter `CACHE` dans `sw.js` à chaque mise en ligne.
+Servi tel quel par un serveur web statique (voir « Mise en ligne » du README racine). `robots.txt` + `<meta name="robots" content="noindex">` déjà en place. Penser à incrémenter `CACHE` dans `sw.js` à chaque mise en ligne.
 
 ## Hors V1 (prévu V2)
 Carte Leaflet (l'écran « Autour » est une liste), prix effectif avec frais de session, mix maison/borne (F7), « Mon offre » via Open DPE.

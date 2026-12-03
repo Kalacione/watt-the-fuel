@@ -1,0 +1,21 @@
+# Une seule PR par semaine.
+version: 2
+
+multi-ecosystem-groups:
+  hebdo:
+    schedule:
+      interval: weekly
+
+updates:
+  - package-ecosystem: cargo
+    directory: /backend/api
+    patterns: ["*"]
+    multi-ecosystem-group: hebdo
+  - package-ecosystem: docker
+    directory: /backend/api
+    patterns: ["*"]
+    multi-ecosystem-group: hebdo
+  - package-ecosystem: github-actions
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: hebdo

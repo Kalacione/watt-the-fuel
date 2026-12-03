@@ -78,6 +78,9 @@ Limites gratuites Cloudflare (vérifiées le 03/12/2026) : Workers 100 000 req/j
 - Registre de traitement : une fiche (anti-abus, données = empreinte IP + jeton, durée 24 h / 7 j).
 
 ## Pack Docker (option retenue)
+
+_Mise à jour du 03/12/2026 : Caddy retiré du dépôt, voir [décision 0001](../decisions/0001-hebergement.md). Le reste de cette section est l'historique._
+
 | Conteneur | Rôle |
 |---|---|
 | `caddy` | Sert la PWA et les JSON statiques, TLS automatique, reverse proxy vers `api`. |
@@ -93,7 +96,7 @@ Limites gratuites Cloudflare (vérifiées le 03/12/2026) : Workers 100 000 req/j
 **Code V1 livré le 03/12/2026 : `backend/`** (voir `backend/README.md`). Planificateur = simple boucle tokio (pas de crate cron). SQLite sert en V1 au journal des générations (`GET /api/sante`) ; les 4 tables V2 sont créées vides. Les 3 routes V2 existent sous `/api/…` et répondent 501. Logs Caddy : `ip_mask` /24 /48, en-têtes supprimés, `roll_interval 24h` + `roll_keep 1`.
 
 ## Format bornes.json (V1, figé le 03/12/2026)
-Servi en statique par Caddy : `/data/bornes.json` (même origine que la PWA, compressé gzip/zstd). Un seul fichier national ; découpe par département seulement s'il dépasse ~5 Mo.
+Servi en statique : `/data/bornes.json` (même origine que la PWA, compressé gzip/zstd). Un seul fichier national ; découpe par département seulement s'il dépasse ~5 Mo.
 
 ```json
 {
