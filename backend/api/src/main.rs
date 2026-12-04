@@ -1,4 +1,4 @@
-//! api : tâche nocturne QualiCharge → bornes.json (V1), routes V2 prévues.
+//! api : tâche nocturne QualiCharge + base IRVE → bornes.json (V1), routes V2 prévues.
 //!
 //! Usage : `api` (serveur + planificateur) ou `api generer` (une génération, puis sortie).
 
@@ -13,12 +13,15 @@ use std::{env, path::PathBuf, time::Duration};
 
 const URL_TARIFS: &str = "https://www.data.gouv.fr/api/1/datasets/r/95b787a1-3c50-4bad-a51c-fa90ccc6661c";
 const URL_STATIQUE: &str = "https://www.data.gouv.fr/api/1/datasets/r/8bb0a6e2-1016-42ba-aaee-f72f55c82e9f";
+/// Base nationale IRVE consolidée et dédoublonnée (transport.data.gouv.fr) : bornes hors QualiCharge, souvent sans prix.
+const URL_IRVE: &str = "https://transport.data.gouv.fr/resources/84013/download";
 
 struct Config {
     dossier_data: PathBuf,
     base: String,
     url_tarifs: String,
     url_statique: String,
+    url_irve: String,
     heure_utc: u32,
     port: u16,
 }
@@ -30,6 +33,7 @@ fn config() -> Config {
         base: v("BASE", "/db/api.sqlite"),
         url_tarifs: v("URL_TARIFS", URL_TARIFS),
         url_statique: v("URL_STATIQUE", URL_STATIQUE),
+        url_irve: v("URL_IRVE", URL_IRVE),
         heure_utc: v("HEURE_UTC", "2").parse().unwrap_or(2),
         port: v("PORT", "8080").parse().unwrap_or(8080),
     }
@@ -84,8 +88,17 @@ async fn generer(cfg: &Config) -> anyhow::Result<()> {
         let client = reqwest::Client::builder().timeout(Duration::from_secs(300)).build()?;
         let tarifs = client.get(&cfg.url_tarifs).send().await?.error_for_status()?.bytes().await?;
         let statique = client.get(&cfg.url_statique).send().await?.error_for_status()?.bytes().await?;
-        log(&format!("téléchargé : tarifs {} o, statique {} o", tarifs.len(), statique.len()));
-        let (liste, rapport) = tokio::task::spawn_blocking(move || bornes::generer(&tarifs[..], &statique[..], Utc::now())).await??;
+        // Complément : son échec n'empêche pas la génération (QualiCharge seul, comme avant).
+        let irve = match telecharger(&client, &cfg.url_irve).await {
+            Ok(o) => o,
+            Err(e) => { log(&format!("base IRVE ignorée : {e:#}")); Default::default() }
+        };
+        log(&format!("téléchargé : tarifs {} o, statique {} o, irve {} o", tarifs.len(), statique.len(), irve.len()));
+        let (liste, rapport) = tokio::task::spawn_blocking(move || {
+            let mut statiques = vec![&statique[..]];
+            if !irve.is_empty() { statiques.push(&irve[..]) }
+            bornes::generer(&tarifs[..], statiques, Utc::now())
+        }).await??;
         if liste.is_empty() {
             anyhow::bail!("0 borne : fichier source vide ou format changé, ancien bornes.json gardé");
         }
@@ -111,6 +124,10 @@ async fn generer(cfg: &Config) -> anyhow::Result<()> {
         }
     }
     resultat.map(|_| ())
+}
+
+async fn telecharger(client: &reqwest::Client, url: &str) -> anyhow::Result<Vec<u8>> {
+    Ok(client.get(url).send().await?.error_for_status()?.bytes().await?.into())
 }
 
 async fn sante() -> Json<Value> {

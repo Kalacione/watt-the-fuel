@@ -14,14 +14,14 @@ Le compose de prod et la conf du serveur web vivent hors de ce dépôt. Ce que l
 
 ## Ce que fait l'api
 
-- **V1** : au démarrage si `bornes.json` manque, puis chaque nuit à `HEURE_UTC`, télécharge `qualicharge-irve-tarifs` et `qualicharge-irve-statique` (data.gouv.fr) et écrit `bornes.json` dans `DOSSIER_DATA` (format : `docs/serveur/serveur-v1-v2.md`, section « Format bornes.json »). En cas d'échec ou de 0 borne, l'ancien fichier est gardé ; le résultat est noté en base.
+- **V1** : au démarrage si `bornes.json` manque, puis chaque nuit à `HEURE_UTC`, télécharge `qualicharge-irve-tarifs`, `qualicharge-irve-statique` (data.gouv.fr) et la base IRVE consolidée (transport.data.gouv.fr, en complément : ignorée si indisponible), et écrit `bornes.json` dans `DOSSIER_DATA` (format : `docs/serveur/serveur-v1-v2.md`, section « Format bornes.json »). En cas d'échec ou de 0 borne, l'ancien fichier est gardé ; le résultat est noté en base.
 - `GET /api/sante` : dernière génération (date, statut, rapport). Sert de sonde.
 - **V2** (prévu) : `POST /api/session`, `POST /api/prix`, `GET /api/carburant/{dept}` répondent 501.
 - `api generer` : génère tout de suite et affiche le rapport de couverture (en prod : `docker compose exec api api generer`).
 
 ## Réglages (variables d'environnement)
 
-`HEURE_UTC` (2), `URL_TARIFS`, `URL_STATIQUE` (liens stables data.gouv « latest »), `DOSSIER_DATA` (/data), `BASE` (/db/api.sqlite), `PORT` (8080).
+`HEURE_UTC` (2), `URL_TARIFS`, `URL_STATIQUE`, `URL_IRVE` (liens stables data.gouv « latest »), `DOSSIER_DATA` (/data), `BASE` (/db/api.sqlite), `PORT` (8080).
 
 ## Tests
 

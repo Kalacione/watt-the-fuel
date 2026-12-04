@@ -102,7 +102,7 @@ Servi en statique : `/data/bornes.json` (même origine que la PWA, compressé gz
 {
   "version": 1,
   "genere_le": "2026-12-03T02:30:00Z",
-  "source": "QualiCharge (data.gouv.fr), Licence Ouverte 2.0",
+  "source": "QualiCharge et base nationale IRVE (data.gouv.fr, transport.data.gouv.fr), Licence Ouverte 2.0",
   "nb": 1,
   "bornes": [
     { "id": "FRTSLP12345", "nom": "Aire A6", "operateur": "Tesla",
@@ -116,15 +116,16 @@ Servi en statique : `/data/bornes.json` (même origine que la PWA, compressé gz
 | Champ | Sens |
 |---|---|
 | `id` | `id_station_itinerance` (une entrée par **station**, pas par point de charge : fichier ~10× plus petit) |
-| `puissance_kw` | Puissance max des points de charge tarifés de la station |
-| `nb_pdc` | Nombre de points de charge tarifés |
+| `puissance_kw` | Puissance max des points de charge de la station |
+| `nb_pdc` | Nombre de points de charge |
+| `prix_kwh`, `prix_kwh_min`, `frais_en_plus`, `ttc`, `tarif_du` | **Absents** si aucun tarif publié (depuis le 04/12/2026 : stations sans prix incluses, affichées « prix inconnu ») |
 | `prix_kwh` | **Toujours TTC**, €/kWh. Prix `ENERGY` le plus haut (prudent : heures pleines) |
 | `prix_kwh_min` | Prix `ENERGY` le plus bas (heures creuses). Égal à `prix_kwh` si prix fixe |
 | `frais_en_plus` | Composant `FLAT`, `TIME`, `PARKING_TIME` ou `CONGESTION_TIME` à prix > 0 |
 | `ttc` | `true` : l'opérateur déclare le TTC (`tax_included: YES`). `false` : prix publié HT, converti ×(1 + `vat`/100), 20 % par défaut |
 | `tarif_du` | Date de début du tarif appliqué (AAAA-MM-JJ) |
 
-Règles : tarif valide aujourd'hui (`start` ≤ maintenant < `end`) ; si plusieurs, le plus récent. Stations sans tarif ou sans coordonnées : absentes. Code : `backend/api/src/tarif.rs` et `bornes.rs`.
+Règles : tarif valide aujourd'hui (`start` ≤ maintenant < `end`) ; si plusieurs, le plus récent. Stations sans coordonnées : absentes. Fichiers statiques lus dans l'ordre QualiCharge puis base IRVE consolidée ; un point de charge déjà vu est ignoré. Code : `backend/api/src/tarif.rs` et `bornes.rs`.
 
 **Constat du 03/12/2026 (échantillon, API tabulaire data.gouv)** : ~90 % des tarifs sont au format OCPI 2.2 sans `tax_included`, avec `vat: 20` ; les valeurs (ex. 0,491667 = 0,59/1,2) confirment qu'ils sont **HT**. Seul Tesla déclare `YES`. D'où la conversion systématique.
 
