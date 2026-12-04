@@ -1,11 +1,13 @@
-//! Jointure tarifs QualiCharge × fichier statique → bornes.json (une entrée par station).
+//! Jointure tarifs QualiCharge × fichiers statiques → bornes.json (une entrée par station tarifée).
+//! Fichiers statiques : QualiCharge, puis la base IRVE consolidée, qui complète les coordonnées
+//! manquantes et remplace celles d'une station quand les siennes sont plus précises.
 //! Sans réseau ni disque : testable avec des CSV en mémoire.
 
 use crate::tarif::{resumer, Resume};
 use chrono::{DateTime, FixedOffset, NaiveDate, Utc};
 use serde::Serialize;
 use serde_json::Value;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io::Read;
 
 pub const SOURCE: &str = "QualiCharge (data.gouv.fr), Licence Ouverte 2.0";
@@ -49,6 +51,8 @@ pub struct Rapport {
     pub pdc_tarifes_trouves: usize,
     pub pdc_tarifes_50kw_et_plus: usize,
     pub stations: usize,
+    pub positions_precisees: usize,
+    pub erreur_complement: Option<String>,
 }
 
 struct Tarif {
@@ -65,41 +69,87 @@ struct Pdc {
     puissance: f64,
 }
 
-pub fn generer(tarifs_csv: impl Read, statique_csv: impl Read, maintenant: DateTime<Utc>) -> anyhow::Result<(Vec<Borne>, Rapport)> {
+/// Position la plus précise vue pour une station : (décimales, lon, lat).
+type Positions = HashMap<String, (usize, f64, f64)>;
+
+/// `statiques` : lus dans l'ordre, en flux ; un point de charge déjà retenu est ignoré ensuite.
+/// Le premier est obligatoire ; une erreur de lecture sur les suivants garde ce qui a été lu.
+pub fn generer<R: Read>(tarifs_csv: impl Read, statiques: Vec<R>, maintenant: DateTime<Utc>) -> anyhow::Result<(Vec<Borne>, Rapport)> {
     let mut rapport = Rapport::default();
     let par_pdc = lire_tarifs(tarifs_csv, maintenant, &mut rapport)?;
     rapport.pdc_tarifes = par_pdc.len();
 
     // Agrégation par station (BTreeMap : sortie stable).
     let mut stations: BTreeMap<String, Borne> = BTreeMap::new();
-    let mut rdr = csv::Reader::from_reader(statique_csv);
+    let mut retenus: HashSet<String> = HashSet::new();
+    let mut positions: Positions = HashMap::new();
+    for (i, statique_csv) in statiques.into_iter().enumerate() {
+        let lu = lire_statique(statique_csv, i == 0, &par_pdc, &mut retenus, &mut positions, &mut stations, &mut rapport);
+        match lu {
+            Err(e) if i > 0 => rapport.erreur_complement = Some(format!("{e:#}")),
+            r => r?,
+        }
+    }
+
+    for b in stations.values_mut() {
+        if let Some(&(_, lon, lat)) = positions.get(&b.id) {
+            if (lon, lat) != (b.lon, b.lat) {
+                (b.lon, b.lat) = (lon, lat);
+                rapport.positions_precisees += 1;
+            }
+        }
+    }
+    let bornes: Vec<Borne> = stations.into_values().collect();
+    rapport.stations = bornes.len();
+    Ok((bornes, rapport))
+}
+
+fn lire_statique(
+    csv_in: impl Read, premier: bool, par_pdc: &HashMap<String, Tarif>, retenus: &mut HashSet<String>,
+    positions: &mut Positions, stations: &mut BTreeMap<String, Borne>, rapport: &mut Rapport,
+) -> anyhow::Result<()> {
+    let mut rdr = csv::ReaderBuilder::new().flexible(true).from_reader(csv_in);
     let h = rdr.headers()?.clone();
-    let col = |nom: &str| h.iter().position(|c| c == nom).ok_or_else(|| anyhow::anyhow!("colonne absente : {nom}"));
+    let col = |nom: &str| h.iter().position(|c| c.trim() == nom).ok_or_else(|| anyhow::anyhow!("colonne absente : {nom}"));
     let (c_pdc, c_sta, c_nom, c_op, c_xy, c_p) = (
         col("id_pdc_itinerance")?, col("id_station_itinerance")?, col("nom_station")?,
         col("nom_operateur")?, col("coordonneesXY")?, col("puissance_nominale")?,
     );
 
     for ligne in rdr.records() {
-        let l = ligne?;
-        let puissance: f64 = l[c_p].trim().parse().unwrap_or(0.0);
-        rapport.pdc_statique += 1;
-        if puissance >= 50.0 {
-            rapport.pdc_statique_50kw_et_plus += 1;
+        let l = match ligne {
+            Ok(l) => l,
+            Err(e) if e.is_io_error() => return Err(e.into()), // téléchargement coupé
+            Err(_) => continue,                                 // ligne mal formée
+        };
+        let champ = |i: usize| l.get(i).unwrap_or("").trim();
+        let (id_pdc, station) = (champ(c_pdc), champ(c_sta));
+        let puissance: f64 = champ(c_p).parse().unwrap_or(0.0);
+        if premier {
+            rapport.pdc_statique += 1;
+            if puissance >= 50.0 {
+                rapport.pdc_statique_50kw_et_plus += 1;
+            }
         }
-        let Some(t) = par_pdc.get(&l[c_pdc]) else { continue };
-        let Some((lon, lat)) = coordonnees(&l[c_xy]) else { continue };
+        let xy = champ(c_xy);
+        let Some((lon, lat)) = coordonnees(xy) else { continue };
+        // Toutes les lignes votent pour la position de leur station, tarifées ou non.
+        let dec = decimales(xy);
+        if positions.get(station).is_none_or(|p| dec > p.0) {
+            positions.insert(station.to_string(), (dec, lon, lat));
+        }
+        let Some(t) = par_pdc.get(id_pdc) else { continue };
+        if !retenus.insert(id_pdc.to_string()) {
+            continue;
+        }
         rapport.pdc_tarifes_trouves += 1;
         if puissance >= 50.0 {
             rapport.pdc_tarifes_50kw_et_plus += 1;
         }
-        let pdc = Pdc { station: l[c_sta].to_string(), nom: l[c_nom].to_string(), operateur: l[c_op].to_string(), lon, lat, puissance };
-        fusionner(&mut stations, pdc, t);
+        let pdc = Pdc { station: station.to_string(), nom: champ(c_nom).to_string(), operateur: champ(c_op).to_string(), lon, lat, puissance };
+        fusionner(stations, pdc, t);
     }
-
-    let bornes: Vec<Borne> = stations.into_values().collect();
-    rapport.stations = bornes.len();
-    Ok((bornes, rapport))
+    Ok(())
 }
 
 fn lire_tarifs(csv_in: impl Read, maintenant: DateTime<Utc>, rapport: &mut Rapport) -> anyhow::Result<HashMap<String, Tarif>> {
@@ -161,10 +211,21 @@ fn fusionner(stations: &mut BTreeMap<String, Borne>, p: Pdc, t: &Tarif) {
     }
 }
 
-/// `coordonneesXY` = "[lon, lat]".
+/// `coordonneesXY` = "[lon, lat]" (crochets facultatifs). Rejette (0, 0) et les valeurs hors bornes.
 fn coordonnees(s: &str) -> Option<(f64, f64)> {
-    let v: Vec<f64> = serde_json::from_str(s.trim()).ok()?;
-    (v.len() == 2).then(|| (v[0], v[1]))
+    let mut v = s.trim().trim_start_matches('[').trim_end_matches(']').split(',').map(|x| x.trim().parse::<f64>());
+    let (lon, lat) = (v.next()?.ok()?, v.next()?.ok()?);
+    let valide = v.next().is_none() && lon.abs() <= 180.0 && lat.abs() <= 90.0 && (lon, lat) != (0.0, 0.0);
+    valide.then_some((lon, lat))
+}
+
+/// Précision d'une position : décimales de la moins précise des deux valeurs (2 ≈ 1 km, 5 ≈ 1 m).
+fn decimales(s: &str) -> usize {
+    s.trim_matches(|c| c == '[' || c == ']' || c == ' ')
+        .split(',')
+        .map(|x| x.trim().split_once('.').map_or(0, |(_, d)| d.trim_end_matches('0').len()))
+        .min()
+        .unwrap_or(0)
 }
 
 /// Accepte ISO 8601 (« T » ou espace, fuseau « +01:00 » ou « +01 »), ou une date seule.
@@ -210,7 +271,7 @@ Autre,FRSD,Sans tarif,"[1.0, 47.0]",FRD1,50
 
     #[test]
     fn jointure_par_station() {
-        let (b, r) = generer(TARIFS.as_bytes(), STATIQUE.as_bytes(), maintenant()).unwrap();
+        let (b, r) = generer(TARIFS.as_bytes(), vec![STATIQUE.as_bytes()], maintenant()).unwrap();
         assert_eq!(b.len(), 2);
         let a = &b[0];
         assert_eq!((a.id.as_str(), a.nb_pdc, a.puissance_kw), ("FRSA", 2, 250.0));
@@ -222,6 +283,57 @@ Autre,FRSD,Sans tarif,"[1.0, 47.0]",FRD1,50
         assert_eq!(r.tarifs_valides, 3); // le tarif expiré est écarté
         assert_eq!(r.pdc_statique, 5);
         assert_eq!(r.pdc_tarifes_trouves, 3); // FRC1 sans coordonnées
+    }
+
+    // Base consolidée : position plus fine pour FRSA, coordonnées pour FRC1, station non tarifée ignorée.
+    const IRVE: &str = r#"id_pdc_itinerance,coordonneesXY,nom_station,id_station_itinerance,nom_operateur,puissance_nominale,autre
+FRA1,"[2.351234, 48.856789]",Aire A,FRSA,Tesla,150,x
+FRB1,"[2, 46]",Parking B,FRSB,Autre,22,x
+FRC1,"[3.5, 46.5]",Avec coord,FRSC,Autre,50,x
+FRE1,"[4.8, 45.7]",Sans tarif,FRSE,Ville,22,x
+"#;
+
+    #[test]
+    fn base_consolidee_precise_les_positions() {
+        let (b, r) = generer(TARIFS.as_bytes(), vec![STATIQUE.as_bytes(), IRVE.as_bytes()], maintenant()).unwrap();
+        assert_eq!(b.len(), 3); // FRSC gagne des coordonnées, FRSE reste absente (pas de prix)
+        assert_eq!((b[0].lon, b[0].lat, b[0].nb_pdc), (2.351234, 48.856789, 2)); // plus précis, pas compté deux fois
+        assert_eq!((b[1].lon, b[1].lat), (1.0, 47.0)); // même précision : la première source garde la main
+        assert_eq!((b[2].id.as_str(), b[2].lon), ("FRSC", 3.5));
+        assert_eq!((r.positions_precisees, r.pdc_statique), (1, 5));
+    }
+
+    /// Simule un téléchargement coupé : rend `contenu`, puis une erreur d'entrée-sortie.
+    struct Coupe<'a>(&'a [u8]);
+    impl Read for Coupe<'_> {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            if self.0.is_empty() {
+                return Err(std::io::Error::other("coupure"));
+            }
+            let n = self.0.read(buf)?;
+            Ok(n)
+        }
+    }
+
+    #[test]
+    fn complement_coupe_garde_le_reste() {
+        let statiques: Vec<Box<dyn Read>> = vec![Box::new(STATIQUE.as_bytes()), Box::new(Coupe(IRVE.as_bytes()))];
+        let (b, r) = generer(TARIFS.as_bytes(), statiques, maintenant()).unwrap();
+        assert_eq!(b.len(), 3);
+        assert!(r.erreur_complement.is_some());
+        let statiques: Vec<Box<dyn Read>> = vec![Box::new(Coupe(STATIQUE.as_bytes()))];
+        assert!(generer(TARIFS.as_bytes(), statiques, maintenant()).is_err()); // QualiCharge coupé : échec
+    }
+
+    #[test]
+    fn coordonnees_et_decimales() {
+        assert_eq!(coordonnees("[2.35, 48.85]"), Some((2.35, 48.85)));
+        assert_eq!(coordonnees("2.35,48.85"), Some((2.35, 48.85)));
+        assert_eq!(coordonnees("[0, 0]"), None);
+        assert_eq!(coordonnees("[2.35]"), None);
+        assert_eq!(decimales("[2.351234, 48.85]"), 2);
+        assert_eq!(decimales("[2.3500, 48.8]"), 1);
+        assert_eq!(decimales("[2, 48]"), 0);
     }
 
     #[test]

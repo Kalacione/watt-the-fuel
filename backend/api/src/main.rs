@@ -1,4 +1,4 @@
-//! api : tâche nocturne QualiCharge → bornes.json (V1), routes V2 prévues.
+//! api : tâche nocturne QualiCharge + base IRVE → bornes.json (V1), routes V2 prévues.
 //!
 //! Usage : `api` (serveur + planificateur) ou `api generer` (une génération, puis sortie).
 
@@ -13,12 +13,15 @@ use std::{env, path::PathBuf, time::Duration};
 
 const URL_TARIFS: &str = "https://www.data.gouv.fr/api/1/datasets/r/95b787a1-3c50-4bad-a51c-fa90ccc6661c";
 const URL_STATIQUE: &str = "https://www.data.gouv.fr/api/1/datasets/r/8bb0a6e2-1016-42ba-aaee-f72f55c82e9f";
+/// Base nationale IRVE consolidée et dédoublonnée (transport.data.gouv.fr) : sert à préciser les positions.
+const URL_IRVE: &str = "https://transport.data.gouv.fr/resources/84013/download";
 
 struct Config {
     dossier_data: PathBuf,
     base: String,
     url_tarifs: String,
     url_statique: String,
+    url_irve: String,
     heure_utc: u32,
     port: u16,
 }
@@ -30,6 +33,7 @@ fn config() -> Config {
         base: v("BASE", "/db/api.sqlite"),
         url_tarifs: v("URL_TARIFS", URL_TARIFS),
         url_statique: v("URL_STATIQUE", URL_STATIQUE),
+        url_irve: v("URL_IRVE", URL_IRVE),
         heure_utc: v("HEURE_UTC", "2").parse().unwrap_or(2),
         port: v("PORT", "8080").parse().unwrap_or(8080),
     }
@@ -83,9 +87,20 @@ async fn generer(cfg: &Config) -> anyhow::Result<()> {
     let resultat = async {
         let client = reqwest::Client::builder().timeout(Duration::from_secs(300)).build()?;
         let tarifs = client.get(&cfg.url_tarifs).send().await?.error_for_status()?.bytes().await?;
-        let statique = client.get(&cfg.url_statique).send().await?.error_for_status()?.bytes().await?;
-        log(&format!("téléchargé : tarifs {} o, statique {} o", tarifs.len(), statique.len()));
-        let (liste, rapport) = tokio::task::spawn_blocking(move || bornes::generer(&tarifs[..], &statique[..], Utc::now())).await??;
+        // Les statiques (~50 et ~110 Mo) sont lus en flux, jamais gardés entiers en mémoire.
+        let statique = client.get(&cfg.url_statique).send().await?.error_for_status()?;
+        // Positions : son échec n'empêche pas la génération (QualiCharge seul, comme avant).
+        let irve = match client.get(&cfg.url_irve).send().await.and_then(|r| r.error_for_status()) {
+            Ok(r) => Some(r),
+            Err(e) => { log(&format!("base IRVE ignorée : {e:#}")); None }
+        };
+        log(&format!("téléchargé : tarifs {} o, statiques en flux", tarifs.len()));
+        let h = tokio::runtime::Handle::current();
+        let (liste, rapport) = tokio::task::spawn_blocking(move || {
+            let mut statiques = vec![Flux::new(statique, h.clone())];
+            statiques.extend(irve.map(|r| Flux::new(r, h)));
+            bornes::generer(&tarifs[..], statiques, Utc::now())
+        }).await??;
         if liste.is_empty() {
             anyhow::bail!("0 borne : fichier source vide ou format changé, ancien bornes.json gardé");
         }
@@ -111,6 +126,35 @@ async fn generer(cfg: &Config) -> anyhow::Result<()> {
         }
     }
     resultat.map(|_| ())
+}
+
+/// Corps HTTP lu morceau par morceau comme un `Read` (à utiliser hors du runtime, dans `spawn_blocking`).
+struct Flux {
+    rep: reqwest::Response,
+    h: tokio::runtime::Handle,
+    morceau: Vec<u8>,
+    pos: usize,
+}
+
+impl Flux {
+    fn new(rep: reqwest::Response, h: tokio::runtime::Handle) -> Self {
+        Flux { rep, h, morceau: Vec::new(), pos: 0 }
+    }
+}
+
+impl std::io::Read for Flux {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        while self.pos == self.morceau.len() {
+            match self.h.block_on(self.rep.chunk()).map_err(std::io::Error::other)? {
+                Some(m) => (self.morceau, self.pos) = (m.to_vec(), 0),
+                None => return Ok(0),
+            }
+        }
+        let n = buf.len().min(self.morceau.len() - self.pos);
+        buf[..n].copy_from_slice(&self.morceau[self.pos..self.pos + n]);
+        self.pos += n;
+        Ok(n)
+    }
 }
 
 async fn sante() -> Json<Value> {

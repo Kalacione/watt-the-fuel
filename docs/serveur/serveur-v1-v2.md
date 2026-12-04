@@ -102,7 +102,7 @@ Servi en statique : `/data/bornes.json` (même origine que la PWA, compressé gz
 {
   "version": 1,
   "genere_le": "2026-12-03T02:30:00Z",
-  "source": "QualiCharge (data.gouv.fr), Licence Ouverte 2.0",
+  "source": "QualiCharge et base nationale IRVE (data.gouv.fr, transport.data.gouv.fr), Licence Ouverte 2.0",
   "nb": 1,
   "bornes": [
     { "id": "FRTSLP12345", "nom": "Aire A6", "operateur": "Tesla",
@@ -124,7 +124,7 @@ Servi en statique : `/data/bornes.json` (même origine que la PWA, compressé gz
 | `ttc` | `true` : l'opérateur déclare le TTC (`tax_included: YES`). `false` : prix publié HT, converti ×(1 + `vat`/100), 20 % par défaut |
 | `tarif_du` | Date de début du tarif appliqué (AAAA-MM-JJ) |
 
-Règles : tarif valide aujourd'hui (`start` ≤ maintenant < `end`) ; si plusieurs, le plus récent. Stations sans tarif ou sans coordonnées : absentes. Code : `backend/api/src/tarif.rs` et `bornes.rs`.
+Règles : tarif valide aujourd'hui (`start` ≤ maintenant < `end`) ; si plusieurs, le plus récent. Stations sans tarif ou sans coordonnées : absentes. Position : la base IRVE consolidée (lue après QualiCharge) complète les coordonnées manquantes et remplace celles d'une station quand elle a plus de décimales. Code : `backend/api/src/tarif.rs` et `bornes.rs`.
 
 **Constat du 03/12/2026 (échantillon, API tabulaire data.gouv)** : ~90 % des tarifs sont au format OCPI 2.2 sans `tax_included`, avec `vat: 20` ; les valeurs (ex. 0,491667 = 0,59/1,2) confirment qu'ils sont **HT**. Seul Tesla déclare `YES`. D'où la conversion systématique.
 
