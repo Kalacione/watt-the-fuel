@@ -13,7 +13,7 @@ use std::{env, path::PathBuf, time::Duration};
 
 const URL_TARIFS: &str = "https://www.data.gouv.fr/api/1/datasets/r/95b787a1-3c50-4bad-a51c-fa90ccc6661c";
 const URL_STATIQUE: &str = "https://www.data.gouv.fr/api/1/datasets/r/8bb0a6e2-1016-42ba-aaee-f72f55c82e9f";
-/// Base nationale IRVE consolidée et dédoublonnée (transport.data.gouv.fr) : bornes hors QualiCharge, souvent sans prix.
+/// Base nationale IRVE consolidée et dédoublonnée (transport.data.gouv.fr) : sert à préciser les positions.
 const URL_IRVE: &str = "https://transport.data.gouv.fr/resources/84013/download";
 
 struct Config {
@@ -88,7 +88,7 @@ async fn generer(cfg: &Config) -> anyhow::Result<()> {
         let client = reqwest::Client::builder().timeout(Duration::from_secs(300)).build()?;
         let tarifs = client.get(&cfg.url_tarifs).send().await?.error_for_status()?.bytes().await?;
         let statique = client.get(&cfg.url_statique).send().await?.error_for_status()?.bytes().await?;
-        // Complément : son échec n'empêche pas la génération (QualiCharge seul, comme avant).
+        // Positions : son échec n'empêche pas la génération (QualiCharge seul, comme avant).
         let irve = match telecharger(&client, &cfg.url_irve).await {
             Ok(o) => o,
             Err(e) => { log(&format!("base IRVE ignorée : {e:#}")); Default::default() }

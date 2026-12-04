@@ -226,7 +226,7 @@ function afficherAutour() {
         `<b>${esc(b.nom)}</b><br>${b.prix > 0 ? `${fr(r().ce[s100] * b.prix)} € les 100 km (${fr(b.prix)} €/kWh)${code ? ` · ${LIBELLE[code]}` : ''}` : 'prix inconnu'}<br>
         ${b.prix > 0 ? `<button type="button" class="lien" data-voir="${esc(b.id)}">Voir le verdict</button>` : ''}
         <a href="${lienItineraire(b)}" target="_blank" rel="noopener">Y aller</a>` });
-      const vieux = b.prix > 0 && aReverifier(b.date), c100 = b.prix > 0 ? r().ce[s100] * b.prix : null;
+      const vieux = aReverifier(b.date), c100 = b.prix > 0 ? r().ce[s100] * b.prix : null;
       items.push({ d: b.distance, p: c100 ?? Infinity, html:
         `<li data-id="${esc(b.id)}"><div><span class="nom">${esc(b.nom)}</span>
           <span class="petit une-ligne"><b class="dist">${fr(b.distance, 1)} km</b> · Borne · ${b.prix > 0 ? `${fr(b.prix)} €/kWh` : 'prix inconnu'}${b.origine === 'saisi' ? ' · saisi' : ''}${b.frais_en_plus ? ' · + frais' : ''}${vieux ? ' · à revérifier' : ''}</span></div>
