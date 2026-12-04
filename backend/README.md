@@ -19,6 +19,8 @@ Le compose de prod et la conf du serveur web vivent hors de ce dépôt. Ce que l
 - **V2** (prévu) : `POST /api/session`, `POST /api/prix`, `GET /api/carburant/{dept}` répondent 501.
 - `api generer` : génère tout de suite et affiche le rapport de couverture (en prod : `docker compose exec api api generer`).
 
+**Mémoire** : les fichiers statiques sont lus en flux. Mesuré le 04/12/2026 sur des CSV synthétiques de taille réelle (tarifs 4,7 Mo, statique 47 Mo, IRVE 106 Mo, 180 000 lignes) : pic à ~55 Mo pour `api generer`.
+
 ## Réglages (variables d'environnement)
 
 `HEURE_UTC` (2), `URL_TARIFS`, `URL_STATIQUE`, `URL_IRVE` (liens stables data.gouv « latest »), `DOSSIER_DATA` (/data), `BASE` (/db/api.sqlite), `PORT` (8080).

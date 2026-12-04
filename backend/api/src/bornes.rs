@@ -52,6 +52,7 @@ pub struct Rapport {
     pub pdc_tarifes_50kw_et_plus: usize,
     pub stations: usize,
     pub positions_precisees: usize,
+    pub erreur_complement: Option<String>,
 }
 
 struct Tarif {
@@ -71,7 +72,8 @@ struct Pdc {
 /// Position la plus précise vue pour une station : (décimales, lon, lat).
 type Positions = HashMap<String, (usize, f64, f64)>;
 
-/// `statiques` : lus dans l'ordre ; un point de charge déjà retenu est ignoré ensuite.
+/// `statiques` : lus dans l'ordre, en flux ; un point de charge déjà retenu est ignoré ensuite.
+/// Le premier est obligatoire ; une erreur de lecture sur les suivants garde ce qui a été lu.
 pub fn generer<R: Read>(tarifs_csv: impl Read, statiques: Vec<R>, maintenant: DateTime<Utc>) -> anyhow::Result<(Vec<Borne>, Rapport)> {
     let mut rapport = Rapport::default();
     let par_pdc = lire_tarifs(tarifs_csv, maintenant, &mut rapport)?;
@@ -82,7 +84,11 @@ pub fn generer<R: Read>(tarifs_csv: impl Read, statiques: Vec<R>, maintenant: Da
     let mut retenus: HashSet<String> = HashSet::new();
     let mut positions: Positions = HashMap::new();
     for (i, statique_csv) in statiques.into_iter().enumerate() {
-        lire_statique(statique_csv, i == 0, &par_pdc, &mut retenus, &mut positions, &mut stations, &mut rapport)?;
+        let lu = lire_statique(statique_csv, i == 0, &par_pdc, &mut retenus, &mut positions, &mut stations, &mut rapport);
+        match lu {
+            Err(e) if i > 0 => rapport.erreur_complement = Some(format!("{e:#}")),
+            r => r?,
+        }
     }
 
     for b in stations.values_mut() {
@@ -111,7 +117,11 @@ fn lire_statique(
     );
 
     for ligne in rdr.records() {
-        let Ok(l) = ligne else { continue };
+        let l = match ligne {
+            Ok(l) => l,
+            Err(e) if e.is_io_error() => return Err(e.into()), // téléchargement coupé
+            Err(_) => continue,                                 // ligne mal formée
+        };
         let champ = |i: usize| l.get(i).unwrap_or("").trim();
         let (id_pdc, station) = (champ(c_pdc), champ(c_sta));
         let puissance: f64 = champ(c_p).parse().unwrap_or(0.0);
@@ -291,6 +301,28 @@ FRE1,"[4.8, 45.7]",Sans tarif,FRSE,Ville,22,x
         assert_eq!((b[1].lon, b[1].lat), (1.0, 47.0)); // même précision : la première source garde la main
         assert_eq!((b[2].id.as_str(), b[2].lon), ("FRSC", 3.5));
         assert_eq!((r.positions_precisees, r.pdc_statique), (1, 5));
+    }
+
+    /// Simule un téléchargement coupé : rend `contenu`, puis une erreur d'entrée-sortie.
+    struct Coupe<'a>(&'a [u8]);
+    impl Read for Coupe<'_> {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            if self.0.is_empty() {
+                return Err(std::io::Error::other("coupure"));
+            }
+            let n = self.0.read(buf)?;
+            Ok(n)
+        }
+    }
+
+    #[test]
+    fn complement_coupe_garde_le_reste() {
+        let statiques: Vec<Box<dyn Read>> = vec![Box::new(STATIQUE.as_bytes()), Box::new(Coupe(IRVE.as_bytes()))];
+        let (b, r) = generer(TARIFS.as_bytes(), statiques, maintenant()).unwrap();
+        assert_eq!(b.len(), 3);
+        assert!(r.erreur_complement.is_some());
+        let statiques: Vec<Box<dyn Read>> = vec![Box::new(Coupe(STATIQUE.as_bytes()))];
+        assert!(generer(TARIFS.as_bytes(), statiques, maintenant()).is_err()); // QualiCharge coupé : échec
     }
 
     #[test]
